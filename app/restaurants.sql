@@ -1,5 +1,5 @@
 -- restaurant list from our research doc (Restaurants Near MMU Cyberjaya)
--- this file only touches the restaurant table, the user table is safe
+-- this file only touches the restaurant table,user table is safe
 -- run: flask --app run init-restaurants
 
 DROP TABLE IF EXISTS restaurant;
