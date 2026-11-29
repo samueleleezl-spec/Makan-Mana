@@ -5,10 +5,9 @@ from flask import current_app, g
 
 
 def get_db():
-    # g is a per-request box. one connection per request instead of one per query
     if "db" not in g:
         g.db = sqlite3.connect(current_app.config["DATABASE"])
-        g.db.row_factory = sqlite3.Row  # lets me do row["email"] instead of row[1]
+        g.db.row_factory = sqlite3.Row  
     return g.db
 
 

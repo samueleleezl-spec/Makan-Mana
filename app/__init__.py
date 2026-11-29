@@ -4,8 +4,6 @@ from flask import Flask, render_template
 
 
 def create_app():
-    # the app factory. tutorial says make the app inside a function instead of
-    # a global one, something about tests being able to make their own
     app = Flask(__name__, instance_relative_config=True)
     app.config.from_mapping(
         SECRET_KEY="dev",  # TODO change this before we hand it in
