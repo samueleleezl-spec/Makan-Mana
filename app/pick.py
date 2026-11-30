@@ -5,9 +5,10 @@ for now its the simple version:
   - throw out places that dont match ur filters (halal / budget)
   - pick 1 random place from whats left
   - pick the 2nd one from the same price range so its a fair fight
+  - "show me 2 others" skips the 2 u just saw
 
 still to do: tickets (better rated = more chance), less chance for places
-u ate at recently, skipping the 2 u just saw
+u ate at recently
 """
 import random
 
@@ -33,9 +34,17 @@ def matches(place, halal_only, budget):
     return True
 
 
-def smart_pick(places, halal_only=False, budget=None):
-    """gives back 2 places (or 1, or none if nothing matches)"""
+def smart_pick(places, halal_only=False, budget=None, skip_ids=()):
+    """gives back 2 places (or 1, or none if nothing matches).
+    skip_ids = ids of the 2 u just saw, for the "show me 2 others" button"""
     pool = [p for p in places if matches(p, halal_only, budget)]
+
+    # leave out the ones u just saw, but only if theres still at least 2
+    # left after. otherwise just show what we got instead of nothing
+    fresh = [p for p in pool if p["id"] not in skip_ids]
+    if len(fresh) >= 2:
+        pool = fresh
+
     if not pool:
         return []
 

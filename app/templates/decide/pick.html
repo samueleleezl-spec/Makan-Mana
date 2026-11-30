@@ -22,6 +22,16 @@
     {% if not loop.last %}<p class="vs">vs</p>{% endif %}
   {% endfor %}
 
-  <a class="btn btn-ghost full" href="{{ url_for('decide.form') }}">Pick again</a>
+  {# sends the same filters again + the 2 u just saw so they get skipped #}
+  <form method="post" action="{{ url_for('decide.pick') }}">
+    {% if halal_only %}<input type="hidden" name="halal" value="on">{% endif %}
+    <input type="hidden" name="budget" value="{{ budget or '' }}">
+    {% for place in finalists %}
+      <input type="hidden" name="skip" value="{{ place['id'] }}">
+    {% endfor %}
+    <button class="btn btn-solid full" type="submit">Show me 2 others</button>
+  </form>
+
+  <a class="btn btn-ghost full" href="{{ url_for('decide.form') }}">Change filters</a>
 </div>
 {% endblock %}

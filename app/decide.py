@@ -24,15 +24,22 @@ def pick():
     # a checkbox only gets sent if its ticked, so "is it in the form" = ticked
     halal_only = "halal" in request.form
     budget = request.form.get("budget")  # "" means any
+    # only there when u press "show me 2 others" = the 2 u just saw.
+    # getlist bc theres 2 of them, type=int throws away junk
+    skip_ids = request.form.getlist("skip", type=int)
 
     restaurants = get_db().execute("SELECT * FROM restaurant").fetchall()
-    finalists = smart_pick(restaurants, halal_only, budget)
+    finalists = smart_pick(restaurants, halal_only, budget, skip_ids)
 
     if not finalists:
         flash("nothing matches that, try less filters")
         return redirect(url_for("decide.form"))
 
-    return render_template("decide/pick.html", finalists=finalists)
+    # send the filters back to the page too so "show me 2 others" can
+    # use the same ones again
+    return render_template(
+        "decide/pick.html", finalists=finalists, halal_only=halal_only, budget=budget
+    )
 
 
 @bp.route("/choose", methods=("POST",))
