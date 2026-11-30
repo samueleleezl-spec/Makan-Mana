@@ -1,4 +1,6 @@
-from flask import Blueprint, flash, redirect, render_template, request, url_for
+from flask import (
+    Blueprint, flash, redirect, render_template, request, session, url_for
+)
 
 from .auth import login_required
 from .db import get_db
@@ -27,9 +29,11 @@ def pick():
     # only there when u press "show me 2 others" = the 2 u just saw.
     # getlist bc theres 2 of them, type=int throws away junk
     skip_ids = request.form.getlist("skip", type=int)
+    # the places u picked lately (saved in choose() below)
+    recent_ids = session.get("recent", [])
 
     restaurants = get_db().execute("SELECT * FROM restaurant").fetchall()
-    finalists = smart_pick(restaurants, halal_only, budget, skip_ids)
+    finalists = smart_pick(restaurants, halal_only, budget, skip_ids, recent_ids)
 
     if not finalists:
         flash("nothing matches that, try less filters")
@@ -55,5 +59,12 @@ def choose():
     if place is None:
         flash("couldnt find that place, try again")
         return redirect(url_for("decide.form"))
+
+    # remember what u picked so smart pick doesnt keep giving u the same
+    # spot. newest goes first, [:5] keeps only the last 5.
+    # shortcut: lives in the login cookie so it resets when u log out.
+    # proper table comes with the decide room (needs the gc to ok it)
+    recent = session.get("recent", [])
+    session["recent"] = ([place_id] + recent)[:5]
 
     return render_template("decide/done.html", place=place)
