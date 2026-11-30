@@ -42,3 +42,8 @@ input:focus{border-color:var(--ink)}
 .facts{margin-top:18px;border-top:1px solid var(--line)}
 .facts li{display:flex;justify-content:space-between;padding:11px 0;border-bottom:1px solid var(--line);font-size:.92rem}
 .facts span{color:var(--muted)}
+
+/* decide for me form. checkbox would go full width bc of the input rule above */
+select{width:100%;padding:13px 14px;font:400 1rem var(--body);color:var(--ink);background:#fff;border:1px solid var(--line);border-radius:12px}
+.check{display:flex;align-items:center;gap:10px}
+.check input{width:auto}

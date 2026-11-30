@@ -26,6 +26,9 @@ def create_app():
     from . import auth
     app.register_blueprint(auth.bp)
 
+    from . import decide
+    app.register_blueprint(decide.bp)
+
     @app.route("/")
     def home():
         restaurants = db.get_db().execute(
