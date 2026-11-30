@@ -10,6 +10,9 @@ def create_app():
     app.config.from_mapping(
         SECRET_KEY="dev",  # only good enough for running it on ur own laptop
         DATABASE=os.path.join(app.instance_path, "makanmana.sqlite"),
+        # where the fake emails go (see mail.py). the test points this
+        # somewhere else so it doesnt fill up the real folder
+        MAIL_DIR=os.path.join(os.path.dirname(app.root_path), "logs", "mail"),
     )
 
     # the real secret key goes in instance/config.py. git ignores instance/ so
