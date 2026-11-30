@@ -167,16 +167,69 @@ def resend():
     return redirect(url_for("auth.me"))
 
 
-# ---------------------------------------------------------------------------
-# TODO: password reset. not done yet.
-#   - how do i stop the same link being used twice?? if its just
-#     signed it works forever until it expires. ask in the gc
-# ---------------------------------------------------------------------------
-
-
 @bp.route("/forgot", methods=("GET", "POST"))
 def forgot():
     if request.method == "POST":
-        flash("password reset isnt built yet sorry")
+        email = request.form["email"]
+        user = get_db().execute(
+            "SELECT * FROM user WHERE email = ?", (email,)
+        ).fetchone()
+
+        if user is not None:
+            # how the link only works once: the token holds the last bit of
+            # the current password hash. new password = new hash = the old
+            # link stops matching. only the end of the hash goes in bc the
+            # token isnt secret, anyone can decode it, its just signed
+            token = get_serializer().dumps(
+                [user["id"], user["password_hash"][-10:]], salt="reset"
+            )
+            link = url_for("auth.reset", token=token, _external=True)
+            send_mail(
+                email,
+                "reset ur makan mana password",
+                f"click this to pick a new password:\n{link}\n\n"
+                "link only works for 1 hour. didnt ask for this? just ignore it",
+            )
+
+        # same message whether the email exists or not. otherwise anyone
+        # could type emails in here to check who has an account
+        flash("if that email has an account, we sent a reset link")
         return redirect(url_for("auth.login"))
+
     return render_template("auth/forgot.html")
+
+
+@bp.route("/reset/<token>", methods=("GET", "POST"))
+def reset(token):
+    try:
+        user_id, hash_end = get_serializer().loads(token, salt="reset", max_age=60 * 60)
+    except SignatureExpired:
+        flash("that link expired, they only last 1 hour. get a new one")
+        return redirect(url_for("auth.forgot"))
+    except BadSignature:
+        flash("that link is broken or fake")
+        return redirect(url_for("auth.forgot"))
+
+    db = get_db()
+    user = db.execute("SELECT * FROM user WHERE id = ?", (user_id,)).fetchone()
+
+    # hash doesnt match anymore = password already got changed with this link
+    if user is None or user["password_hash"][-10:] != hash_end:
+        flash("that link was already used. get a new one")
+        return redirect(url_for("auth.forgot"))
+
+    if request.method == "POST":
+        password = request.form["password"]
+
+        if not password:
+            flash("Password is required.")
+        else:
+            db.execute(
+                "UPDATE user SET password_hash = ? WHERE id = ?",
+                (generate_password_hash(password), user_id),
+            )
+            db.commit()
+            flash("password changed, log in with the new one")
+            return redirect(url_for("auth.login"))
+
+    return render_template("auth/reset.html")
