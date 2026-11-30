@@ -1,4 +1,5 @@
 import os
+from datetime import datetime
 
 from flask import current_app
 
@@ -11,11 +12,13 @@ def send_mail(to, subject, body):
     folder = current_app.config["MAIL_DIR"]
     os.makedirs(folder, exist_ok=True)
 
-    # numbered so the newest one is always at the bottom.
+    # named by the exact time so the newest one is always at the bottom.
+    # was numbering them by counting files before but if u deleted one in
+    # the middle the next email overwrote the last one lol
     # not putting the email in the file name bc ppl can type weird stuff
     # like ../ in there and write files wherever they want
-    number = len(os.listdir(folder)) + 1
-    path = os.path.join(folder, f"{number:03d}.txt")
+    name = datetime.now().strftime("%Y%m%d-%H%M%S-%f") + ".txt"
+    path = os.path.join(folder, name)
 
     with open(path, "w", encoding="utf-8") as f:
         f.write(f"To: {to}\nSubject: {subject}\n\n{body}\n")
