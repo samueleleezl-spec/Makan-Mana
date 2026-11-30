@@ -21,6 +21,10 @@ app.config["MAIL_DIR"] = mail_dir
 app.config["TESTING"] = True
 with app.app_context():
     init_db()
+    # home page lists soons restaurants now, so the test db needs that
+    # table too or logging in crashes when it lands on home
+    with app.open_resource("restaurants.sql") as f:
+        get_db().executescript(f.read().decode("utf8"))
 
 c = app.test_client()
 
@@ -80,11 +84,13 @@ reset_link = link_from_last_email("reset")
 r = c.post(reset_link, data={"password": "newpw456"}, follow_redirects=True)
 assert b"password changed" in r.data
 
-# old password is dead, new one works
+# old password is dead, new one works. log out first or the nav still
+# shows "Log out" from before and the check below passes for nothing
+c.get("/auth/logout")
 r = c.post("/auth/login", data={"email": "zarif@test.com", "password": "abc123"})
 assert b"Incorrect password" in r.data
 r = c.post("/auth/login", data={"email": "zarif@test.com", "password": "newpw456"}, follow_redirects=True)
-assert b"logged in as" in r.data
+assert b"Log out" in r.data, "new password should log u in"
 
 # same reset link cant be used twice
 r = c.get(reset_link, follow_redirects=True)
