@@ -1,7 +1,8 @@
-from flask import Blueprint, flash, redirect, render_template, url_for
+from flask import Blueprint, flash, redirect, render_template, request, url_for
 
 from .auth import login_required
 from .db import get_db
+from .pick import smart_pick
 
 bp = Blueprint("decide", __name__, url_prefix="/decide")
 
@@ -20,5 +21,15 @@ def form():
 @bp.route("/pick", methods=("POST",))
 @login_required
 def pick():
-    flash("the picking part isnt built yet")
-    return redirect(url_for("decide.form"))
+    # a checkbox only gets sent if its ticked, so "is it in the form" = ticked
+    halal_only = "halal" in request.form
+    budget = request.form.get("budget")  # "" means any
+
+    restaurants = get_db().execute("SELECT * FROM restaurant").fetchall()
+    finalists = smart_pick(restaurants, halal_only, budget)
+
+    if not finalists:
+        flash("nothing matches that, try less filters")
+        return redirect(url_for("decide.form"))
+
+    return render_template("decide/pick.html", finalists=finalists)

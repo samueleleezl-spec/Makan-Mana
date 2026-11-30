@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Ur 2 picks &middot; Makan Mana{% endblock %}
+{% block content %}
+<div class="pair">
+  {% for place in finalists %}
+    <div class="card">
+      <h1>{{ place['name'] }}</h1>
+      <ul class="facts">
+        <li><span>food</span>{{ place['cuisine'] or "?" }}</li>
+        <li><span>price</span>{{ place['price'] or "?" }}</li>
+        <li><span>halal</span>{{ place['halal_status'] or "?" }}</li>
+        <li><span>open</span>{{ place['opening_hours'] or "?" }}</li>
+      </ul>
+      {% if place['map_link'] %}
+        <a class="btn btn-ghost full" href="{{ place['map_link'] }}" target="_blank" rel="noopener">Open in Google Maps</a>
+      {% endif %}
+    </div>
+
+    {# the "vs" goes between the 2 cards, not after the last one #}
+    {% if not loop.last %}<p class="vs">vs</p>{% endif %}
+  {% endfor %}
+
+  <a class="btn btn-solid full" href="{{ url_for('decide.form') }}">Pick again</a>
+</div>
+{% endblock %}

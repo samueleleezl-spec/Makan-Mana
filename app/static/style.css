@@ -47,3 +47,8 @@ input:focus{border-color:var(--ink)}
 select{width:100%;padding:13px 14px;font:400 1rem var(--body);color:var(--ink);background:#fff;border:1px solid var(--line);border-radius:12px}
 .check{display:flex;align-items:center;gap:10px}
 .check input{width:auto}
+
+/* the 2 picks page, cards on top of each other with "vs" in the middle */
+.pair{width:100%;max-width:420px}
+.vs{text-align:center;font-family:var(--display);font-weight:800;font-size:1.5rem;margin:14px 0;color:var(--red)}
+.facts li{gap:16px;text-align:right}
