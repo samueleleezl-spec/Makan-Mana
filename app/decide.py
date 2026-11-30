@@ -33,3 +33,20 @@ def pick():
         return redirect(url_for("decide.form"))
 
     return render_template("decide/pick.html", finalists=finalists)
+
+
+@bp.route("/choose", methods=("POST",))
+@login_required
+def choose():
+    # type=int turns "5" into 5, and gives None if someone sends junk
+    # instead of crashing
+    place_id = request.form.get("place_id", type=int)
+    place = get_db().execute(
+        "SELECT * FROM restaurant WHERE id = ?", (place_id,)
+    ).fetchone()
+
+    if place is None:
+        flash("couldnt find that place, try again")
+        return redirect(url_for("decide.form"))
+
+    return render_template("decide/done.html", place=place)
