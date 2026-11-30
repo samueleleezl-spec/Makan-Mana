@@ -94,8 +94,6 @@ def login():
 
 @bp.before_app_request
 def load_logged_in_user():
-    # runs before EVERY request. grabs the id out the cookie and loads the row
-    # so templates can just do g.user instead of me querying in every view
     user_id = session.get("user_id")
 
     if user_id is None:

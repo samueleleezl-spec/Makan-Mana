@@ -58,7 +58,7 @@ assert b"Incorrect password" in r.data
 
 # right password does
 r = c.post("/auth/login", data={"email": "zarif@test.com", "password": "abc123"}, follow_redirects=True)
-assert b"logged in as" in r.data, "should be logged in now"
+assert b"Log out" in r.data, "should be logged in now (nav shows Log out)"
 
 # and /me loads
 assert b"Logged in" in c.get("/auth/me").data
