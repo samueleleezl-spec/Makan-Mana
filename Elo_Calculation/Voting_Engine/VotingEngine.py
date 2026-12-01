@@ -14,7 +14,7 @@ def pick_pair():
     return random.sample(RESTAURANTS, 2)
 
 
-def submit_vote(user, pair, chosen):                     # NEW
+def submit_vote(user, pair, chosen):                    
     if chosen == pair[0]:
         winner = pair[0]
         loser = pair[1]
@@ -24,10 +24,3 @@ def submit_vote(user, pair, chosen):                     # NEW
 
     record_vote(user, winner, loser)
 
-
-# --- quick test ---
-pair = pick_pair()
-print("Shown:", pair)
-
-submit_vote("alice", pair, pair[0])                       # pretend Alice picked the first one
-print("Rankings:", get_global_rankings())
