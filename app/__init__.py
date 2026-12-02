@@ -1,6 +1,25 @@
 import os
+from datetime import datetime, timedelta, timezone
 
 from flask import Flask, render_template
+
+# Malaysia is 8 hours ahead of UTC
+MALAYSIA_TIME = timezone(timedelta(hours=8))
+
+
+def is_open(open_time, close_time):
+    """True = open now, False = closed now, None = we don't know the times."""
+    if not open_time or not close_time:
+        return None
+
+    now = datetime.now(MALAYSIA_TIME).strftime("%H:%M") 
+
+    if open_time < close_time:
+        # normal day
+        return open_time <= now < close_time
+    else:
+        # closes after midnight
+        return now >= open_time or now < close_time
 
 
 def create_app():
@@ -23,6 +42,6 @@ def create_app():
         restaurants = db.get_db().execute(
             "SELECT * FROM restaurant ORDER BY id"
         ).fetchall()
-        return render_template("home.html", restaurants=restaurants)
+        return render_template("home.html", restaurants=restaurants, is_open=is_open)
 
     return app
