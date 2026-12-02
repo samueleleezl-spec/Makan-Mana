@@ -25,7 +25,7 @@ INSERT INTO restaurant (name, cuisine, price, halal_status, opening_hours, map_l
 ('Bakers & Steak by 10gram', 'Steakhouse', 'RM20–40', 'Muslim-friendly', 'Daily 10AM–11PM', 'https://maps.google.com/maps?cid=1675285806214790330'),
 ('Duer Cafe (Tamarind Sq)', 'Malaysian / Western', 'RM20–40', 'Muslim-friendly', 'Daily 10AM–10PM', 'https://maps.google.com/maps?cid=8324165996777196860'),
 ('Texas BBQ Barn', 'American BBQ', NULL, 'Non-halal', 'Daily 11AM–11PM', 'https://maps.google.com/maps?cid=4450344575887985016'),
-('Hunger Cafe', 'Fusion, pizza, pasta', 'RM20–40', 'Muslim-friendly', 'Fri 12–3PM, 6–10:30PM (other days not listed)', 'https://maps.google.com/maps?cid=8298063736551197234'),
+('Hunger Cafe', 'Fusion, pizza, pasta', 'RM20–40', 'Muslim-friendly', 'Fri 12–3PM, 6–10:30PM', 'https://maps.google.com/maps?cid=8298063736551197234'),
 ('Mr.Mee', 'Chinese Muslim (Xinjiang)', 'RM1–20', 'Halal', 'Daily 10:30AM–10PM', 'https://maps.google.com/maps?cid=9256647824503068743'),
 ('Homst', 'Chinese Muslim', 'RM20–40', 'Halal', 'Mon–Thu 11AM–10:30PM; Fri 11AM–11PM', 'https://maps.google.com/maps?cid=3076671842627960936'),
 ('Restoran Jamek', 'Mamak', 'RM1–20', 'Halal', '24 hrs', 'https://maps.google.com/maps?cid=8757466271596434283'),
