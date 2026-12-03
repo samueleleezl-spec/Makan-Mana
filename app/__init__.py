@@ -15,7 +15,7 @@ def is_open(open_time, close_time):
     now = datetime.now(MALAYSIA_TIME).strftime("%H:%M") 
 
     if open_time < close_time:
-        # normal day
+        # normal operating hours 
         return open_time <= now < close_time
     else:
         # closes after midnight
@@ -25,7 +25,7 @@ def is_open(open_time, close_time):
 def create_app():
     app = Flask(__name__, instance_relative_config=True)
     app.config.from_mapping(
-        SECRET_KEY="yujiandzarif",  
+        SECRET_KEY="yujiandzarif",  #cookie key only us developer and moderator can see
         DATABASE=os.path.join(app.instance_path, "makanmana.sqlite"),
     )
 
