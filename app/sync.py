@@ -10,13 +10,13 @@ from .db import get_db
 
 bp = Blueprint("sync", __name__)
 
-# OpenStreetMap is free and needs no API key
+# OpenStreetMap is free and have no API key.
 OSM_URL = "https://overpass-api.de/api/interpreter"
 
 # "every restaurant, cafe and fast food place with a name, within 2.5km of MMU Cyberjaya"
 OSM_QUERY = """
 [out:json][timeout:60];
-nwr["amenity"~"^(restaurant|cafe|fast_food)$"]["name"](around:2500,2.9276,101.6416);
+nwr["amenity"~"^(restaurant|cafe|fast_food)$"]["name"](around:2500,2.9276,101.6416); 
 out center tags;
 """
 
@@ -44,14 +44,14 @@ def weekday_hours(text):
     if text == "24/7":
         return "00:00", "24:00"
 
-    # parts are split by ";" e.g. "Mo-Fr 08:30-18:30; Sa-Su 09:30-15:00"
+    # parts are split by ";" 
     for part in text.split(";"):
         part = part.strip()
-        for days in ("Mo-Su ", "Mo-Sa ", "Mo-Fr "):  # these all cover Monday to Friday
+        for days in ("Mo-Su ", "Mo-Sa ", "Mo-Fr "):  # Covered Monday to Friday
             if part.startswith(days):
                 times = part[len(days):]  # e.g. "09:00-19:00"
                 if "," in times or times.count("-") != 1:
-                    return None, None  # two time slots, too messy
+                    return None, None  # two time slots, 
                 open_time, close_time = times.split("-")
                 return open_time.zfill(5), close_time.zfill(5)  # "9:30" becomes "09:30"
 
@@ -65,7 +65,7 @@ def save_new_places(places):
     skipped = 0
 
     for place in places:
-        osm_id = f"{place['type']}/{place['id']}"  # e.g. "node/9592334817"
+        osm_id = f"{place['type']}/{place['id']}" 
 
         already_have = db.execute(
             "SELECT id FROM restaurant WHERE osm_id = ?", (osm_id,)
