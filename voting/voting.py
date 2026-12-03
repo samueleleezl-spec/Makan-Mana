@@ -1,11 +1,12 @@
 import os
 from flask import Flask, render_template, request, session, redirect
 import db
+from EloEngine import get_global_rating, record_vote
 
 app = Flask(__name__, template_folder=".")
-app.config["SECRET_KEY"] = "dev"
+app.config["SECRET_KEY"] = "jupiter2011"
 app.config["DATABASE"] = os.path.join(app.root_path, "makanmana.sqlite")
-db.init_app(app)
+db.init_app(app)    
 
 
 # Pair Choosing
@@ -15,23 +16,32 @@ def new_pair():
     ).fetchall()
     session["pair"] = [rows[0]["name"], rows[1]["name"]]
 
-# Saves the pair between refreshes
+# Shows the saved pair and their ratings
 @app.route("/")
 def display():
     if "pair" not in session:
         new_pair()
     a, b = session["pair"]
-    return render_template("voting.html", a=a, b=b)
+    return render_template(
+        "voting.html",
+        a=a,
+        b=b,
+        rating_a=get_global_rating(a),
+        rating_b=get_global_rating(b),
+    )
 
-# Choice
+
+# Records the vote, then picks a new pair
 @app.route("/vote", methods=["POST"])
 def vote():
-    if "restaurant_a" in request.form:
-        choice = request.form["restaurant_a"]
-    else:
-        choice = request.form["restaurant_b"]
-    print(f"Vote for {choice} received!")
+    a, b = session["pair"]
 
+    if "restaurant_a" in request.form:
+        winner, loser = a, b
+    else:
+        winner, loser = b, a
+
+    record_vote("Ali", winner, loser)
     new_pair()
     return redirect("/")
 

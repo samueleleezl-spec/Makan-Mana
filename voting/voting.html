@@ -1,0 +1,15 @@
+<html>
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    </head>
+    <body>
+        <p>{{ a }} rating: {{ rating_a }}</p>
+        <p>{{ b }} rating: {{ rating_b }}</p>
+
+        <form action="/vote" method="post">
+            <button type="submit" name="restaurant_a" value="{{ a }}">{{ a }}</button>
+            <button type="submit" name="restaurant_b" value="{{ b }}">{{ b }}</button>
+        </form>
+    </body>
+</html>
