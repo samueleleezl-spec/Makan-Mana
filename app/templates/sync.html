@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Sync &middot; Makan Mana{% endblock %}
+{% block content %}
+<div class="card">
+  <h1>Sync restaurants</h1>
+  <p class="sub">Developers only. Gets new restaurants near MMU from OpenStreetMap. Can take up to a minute.</p>
+
+  {% if message %}
+    <p>{{ message }}</p>
+  {% endif %}
+
+  <form method="post">
+    <button class="btn btn-solid full" type="submit">Sync</button>
+  </form>
+</div>
+{% endblock %}

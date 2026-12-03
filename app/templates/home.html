@@ -22,6 +22,9 @@
   </nav>
   <div class="auth">
     {% if g.user %}
+      {% if g.user['is_admin'] %}
+        <a class="btn btn-ghost" href="{{ url_for('sync.sync') }}">Sync</a>
+      {% endif %}
       <a class="btn btn-ghost" href="{{ url_for('auth.me') }}">{{ g.user['display_name'] }}</a>
       <a class="btn btn-solid" href="{{ url_for('auth.logout') }}">Log out</a>
     {% else %}
@@ -138,8 +141,10 @@
             {% elif open_now == False %}
               <li class="closed-now">🔴 Closed</li>
             {% endif %}
-            <li>💰 {{ r['price'] or 'Price not listed' }}</li>
-            <li>🕗 {{ r['opening_hours'] }}</li>
+            {% if r['price'] %}
+              <li>💰 {{ r['price'] }}</li>
+            {% endif %}
+            <li>🕗 {{ r['opening_hours'] or 'Hours not listed' }}</li>
           </ul>
           <a class="btn btn-line" href="{{ r['map_link'] }}" target="_blank" rel="noopener">View on map</a>
         </div>

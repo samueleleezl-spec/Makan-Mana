@@ -15,6 +15,9 @@
   <a class="logo" href="{{ url_for('home') }}"><span class="logo-mark">&#127836;</span>Makan Mana</a>
   <div class="auth">
     {% if g.user %}
+      {% if g.user['is_admin'] %}
+        <a class="btn btn-ghost btn-sm" href="{{ url_for('sync.sync') }}">Sync</a>
+      {% endif %}
       <a class="btn btn-ghost btn-sm" href="{{ url_for('auth.me') }}">{{ g.user['display_name'] }}</a>
       <a class="btn btn-solid btn-sm" href="{{ url_for('auth.logout') }}">Log out</a>
     {% else %}

@@ -39,7 +39,21 @@ def init_restaurants_command():
     click.echo("restaurants loaded")
 
 
+@click.command("make-admin")
+@click.argument("email")
+def make_admin_command(email):
+    """lets a developer use the /sync page. run: flask --app run make-admin your@email.com"""
+    db = get_db()
+    changed = db.execute("UPDATE user SET is_admin = 1 WHERE email = ?", (email,)).rowcount
+    db.commit()
+    if changed:
+        click.echo(f"{email} is now an admin")
+    else:
+        click.echo(f"no account with {email}, register on the site first")
+
+
 def init_app(app):
     app.teardown_appcontext(close_db)
     app.cli.add_command(init_db_command)
     app.cli.add_command(init_restaurants_command)
+    app.cli.add_command(make_admin_command)

@@ -1,4 +1,5 @@
 import functools
+from datetime import date
 
 from flask import (
     Blueprint, flash, g, redirect, render_template, request, session, url_for
@@ -63,6 +64,7 @@ def login():
             # and pretend to be user 1. only putting the id in, not the email
             session.clear()
             session["user_id"] = user["id"]
+            session["login_date"] = str(date.today())  # e.g. "2026-12-03", so login only lasts today
             return redirect(url_for("home"))
 
         flash(error)
@@ -73,6 +75,11 @@ def login():
 @bp.before_app_request
 def load_logged_in_user():
     user_id = session.get("user_id")
+
+    # logged in on a different day? log them out, so they log in again every day
+    if user_id is not None and session.get("login_date") != str(date.today()):
+        session.clear()
+        user_id = None
 
     if user_id is None:
         g.user = None
