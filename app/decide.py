@@ -4,6 +4,7 @@ from flask import (
 
 from .auth import login_required
 from .db import get_db
+from .elo import STARTING_RATING, play_match
 from .pick import smart_pick
 
 bp = Blueprint("decide", __name__, url_prefix="/decide")
@@ -14,6 +15,26 @@ def get_ratings():
     # the table, smart pick counts them as 1000
     rows = get_db().execute("SELECT restaurant_id, rating FROM restaurant_rating")
     return {row["restaurant_id"]: row["rating"] for row in rows}
+
+
+def save_match(winner_id, loser_id):
+    # winner beat loser = one of lees elo matches. both new ratings get
+    # saved, INSERT OR REPLACE makes the row if its their first match
+    ratings = get_ratings()
+    new_winner, new_loser = play_match(
+        ratings.get(winner_id, STARTING_RATING),
+        ratings.get(loser_id, STARTING_RATING),
+    )
+    db = get_db()
+    db.execute(
+        "INSERT OR REPLACE INTO restaurant_rating (restaurant_id, rating) VALUES (?, ?)",
+        (winner_id, new_winner),
+    )
+    db.execute(
+        "INSERT OR REPLACE INTO restaurant_rating (restaurant_id, rating) VALUES (?, ?)",
+        (loser_id, new_loser),
+    )
+    db.commit()
 
 
 @bp.route("/")
@@ -75,5 +96,15 @@ def choose():
     # proper table comes with the decide room (needs the gc to ok it)
     recent = session.get("recent", [])
     session["recent"] = ([place_id] + recent)[:5]
+
+    # the one u didnt pick loses to the one u did
+    # shortcut: someone could spam this form to pump a place, fine for a
+    # uni project, rooms will have 1 vote per person
+    other_id = request.form.get("other_id", type=int)
+    other = get_db().execute(
+        "SELECT id FROM restaurant WHERE id = ?", (other_id,)
+    ).fetchone()
+    if other is not None and other_id != place_id:
+        save_match(place_id, other_id)
 
     return render_template("decide/done.html", place=place)

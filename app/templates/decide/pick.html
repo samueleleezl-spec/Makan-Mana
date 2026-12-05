@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% block title %}Ur 2 picks &middot; Makan Mana{% endblock %}
 {% block content %}
-<div class="pair">
+<div class="pair{% if finalists|length == 1 %} solo{% endif %}">
   {% for place in finalists %}
     <div class="card">
       <h1>{{ place['name'] }}</h1>
@@ -10,6 +10,10 @@
       {# hidden input = sends which place u picked without showing a box #}
       <form method="post" action="{{ url_for('decide.choose') }}">
         <input type="hidden" name="place_id" value="{{ place['id'] }}">
+        {# the other card, it loses an elo match if u pick this one #}
+        {% if finalists|length == 2 %}
+          <input type="hidden" name="other_id" value="{{ finalists[1 - loop.index0]['id'] }}">
+        {% endif %}
         <button class="btn btn-solid full" type="submit">This one</button>
       </form>
 

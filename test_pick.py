@@ -104,6 +104,14 @@ for place_id in [1, 2, 3, 4, 5, 6]:
 with c.session_transaction() as s:
     assert s["recent"] == [6, 5, 4, 3, 2], s["recent"]
 
+# picking 7 over 8 = 7 wins an elo match. both start at 1000
+c.post("/decide/choose", data={"place_id": 7, "other_id": 8})
+with app.app_context():
+    rows = get_db().execute("SELECT * FROM restaurant_rating ORDER BY restaurant_id").fetchall()
+    assert [(r["restaurant_id"], r["rating"]) for r in rows] == [(7, 1016), (8, 984)], rows
+with c.session_transaction() as s:
+    s["recent"] = [6, 5, 4, 3, 2]  # put it back for the checks below
+
 # junk place id doesnt crash and doesnt get saved
 r = c.post("/decide/choose", data={"place_id": "lol"}, follow_redirects=True)
 assert b"couldnt find that place" in r.data
