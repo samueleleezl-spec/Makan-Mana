@@ -48,7 +48,28 @@ select{width:100%;padding:13px 14px;font:400 1rem var(--body);color:var(--ink);b
 .check{display:flex;align-items:center;gap:10px}
 .check input{width:auto}
 
-/* the 2 picks page, cards on top of each other with "vs" in the middle */
-.pair{width:100%;max-width:420px}
-.vs{text-align:center;font-family:var(--display);font-weight:800;font-size:1.5rem;margin:14px 0;color:var(--red)}
+/* the 2 picks page. side by side, not on top of each other, so u see both
+   without scrolling (on top = lazy ppl only ever see the first one) */
+.pair{width:100%;max-width:820px;display:grid;grid-template-columns:1fr auto 1fr;gap:14px;align-items:start}
+.pair.solo{grid-template-columns:1fr;max-width:420px}
+.pair > form, .pair > a{grid-column:1 / -1}
+.pair > form .full{margin-top:8px}
+.vs{text-align:center;font-family:var(--display);font-weight:800;font-size:1.5rem;color:var(--red);align-self:center}
+
+/* phones: still side by side, just squished */
+@media (max-width:600px){
+  /* nav buttons were going off the side of the screen */
+  .nav{padding:10px 12px;gap:8px}
+  .logo{font-size:1.05rem}
+  .logo-mark{width:30px;height:30px}
+  .auth{gap:6px}
+  .auth .btn-sm{padding:8px 11px;font-size:.78rem}
+  main{padding:24px 10px}
+  .pair{gap:6px}
+  .pair .card{padding:16px 12px}
+  .pair h1{font-size:1.1rem}
+  .pair .facts li{flex-direction:column;gap:0;text-align:left;font-size:.8rem;padding:7px 0}
+  .pair .btn{padding:12px 8px;font-size:.88rem}
+  .vs{font-size:1rem}
+}
 .facts li{gap:16px;text-align:right}

@@ -87,4 +87,7 @@ def smart_pick(places, halal_only=False, budget=None, skip_ids=(), recent_ids=()
     if not others:
         return [first]  # only 1 place matched ur filters
 
-    return [first, draw(others, recent_ids, ratings)]
+    pair = [first, draw(others, recent_ids, ratings)]
+    # mix up who goes on the left so the first one drawn isnt always first
+    random.shuffle(pair)
+    return pair
