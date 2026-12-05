@@ -61,6 +61,7 @@ os.close(fd)
 app = create_app()
 app.config["DATABASE"] = db_path
 app.config["MAIL_DIR"] = tempfile.mkdtemp()  # signing up sends a fake email
+app.config["MAIL_USERNAME"] = None  # never send real emails from the test
 app.config["TESTING"] = True
 with app.app_context():
     init_db()
