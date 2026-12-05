@@ -28,3 +28,12 @@ CREATE TABLE IF NOT EXISTS room_member (
   done     INTEGER NOT NULL DEFAULT 0,
   PRIMARY KEY (room_id, user_id)
 );
+
+-- the deck everyone in the room swipes, dealt once when the host starts.
+-- position = the order the cards come in
+CREATE TABLE IF NOT EXISTS room_place (
+  room_id        INTEGER NOT NULL,
+  restaurant_id  INTEGER NOT NULL,
+  position       INTEGER NOT NULL,
+  PRIMARY KEY (room_id, restaurant_id)
+);

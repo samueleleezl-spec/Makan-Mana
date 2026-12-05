@@ -26,5 +26,18 @@
       <li>{{ m['display_name'] }}{% if m['id'] == room['host_id'] %}<span>host</span>{% endif %}</li>
     {% endfor %}
   </ul>
+
+  {% if room['status'] == 'waiting' %}
+    {% if is_host %}
+      <form method="post" action="{{ url_for('room.start', code=room['code']) }}">
+        <button class="btn btn-solid full" type="submit">Start swiping</button>
+      </form>
+      <p class="hint center">wait for everyone to join first, the deck gets dealt when u press it</p>
+    {% else %}
+      <p class="hint center">waiting for the host to start</p>
+    {% endif %}
+  {% elif room['status'] == 'swiping' %}
+    <p class="hint center">deck is dealt, swiping is next</p>
+  {% endif %}
 </div>
 {% endblock %}

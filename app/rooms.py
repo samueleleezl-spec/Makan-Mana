@@ -8,6 +8,8 @@ from flask import (
 
 from .auth import login_required
 from .db import get_db
+from .decide import get_ratings
+from .pick import deal
 
 bp = Blueprint("room", __name__, url_prefix="/room")
 
@@ -95,6 +97,32 @@ def join(code):
     # the join button on the room page (when u open the link someone sent)
     room = get_room(code)
     add_member(room)
+    return redirect(url_for("room.show", code=room["code"]))
+
+
+@bp.route("/<code>/start", methods=("POST",))
+@login_required
+def start(code):
+    room = get_room(code)
+    if room["host_id"] != g.user["id"] or room["status"] != "waiting":
+        flash("only the host can start, and only once")
+        return redirect(url_for("room.show", code=room["code"]))
+
+    db = get_db()
+    restaurants = db.execute("SELECT * FROM restaurant").fetchall()
+    deck = deal(restaurants, room["halal_only"], room["budget"], get_ratings())
+    if len(deck) < 2:
+        flash("not enough places match ur filters, make a new room with less")
+        return redirect(url_for("room.show", code=room["code"]))
+
+    # enumerate gives 0, 1, 2... so we remember what order the cards go in
+    for position, place in enumerate(deck):
+        db.execute(
+            "INSERT INTO room_place (room_id, restaurant_id, position) VALUES (?, ?, ?)",
+            (room["id"], place["id"], position),
+        )
+    db.execute("UPDATE room SET status = 'swiping' WHERE id = ?", (room["id"],))
+    db.commit()
     return redirect(url_for("room.show", code=room["code"]))
 
 
