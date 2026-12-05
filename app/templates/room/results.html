@@ -1,38 +1,56 @@
 {% extends "base.html" %}
 {% block title %}Results &middot; Makan Mana{% endblock %}
 {% block content %}
-<div class="pair solo">
-  <div class="card">
-    <p class="sub">{{ room['name'] or "room " ~ room['code'] }} decided, no more arguing</p>
-    <h1>Go eat at {{ winner['name'] }}</h1>
+{# big winner card on top, then poll style bars (commons + runna on mobbin) #}
+<div class="lobby">
+  <div class="card winner">
+    <p class="winner-tag">&#127942; {{ room['name'] or "the gc" }} picked</p>
+    <h1>{{ winner['name'] }}</h1>
+    <div class="chips">
+      {% if winner['cuisine'] %}<span class="chip">{{ winner['cuisine'] }}</span>{% endif %}
+      {% if winner['price'] %}<span class="chip">{{ winner['price'] }}</span>{% endif %}
+      {% if winner['halal_status'] in halal_labels %}<span class="chip chip-green">halal</span>{% endif %}
+    </div>
     {% if winner['wins'] == 0 %}
-      <p class="hint">nobody finished a bracket lol, so the groups best rated one wins</p>
+      <p class="winner-sub">nobody finished a bracket lol, so the groups best rated one wins</p>
+    {% else %}
+      <p class="winner-sub">{{ winner['wins'] }} duel wins{% if winner['opening_hours'] %} &middot; open {{ winner['opening_hours'] }}{% endif %}</p>
     {% endif %}
-    {% set place = winner %}
-    {% include "decide/_facts.html" %}
     {% if winner['map_link'] %}
-      <a class="btn btn-solid full" href="{{ winner['map_link'] }}" target="_blank" rel="noopener">Take me there</a>
+      <a class="btn btn-yellow full" href="{{ winner['map_link'] }}" target="_blank" rel="noopener">Take me there</a>
     {% endif %}
   </div>
 
   {% if picks %}
     <div class="card">
       <p class="sub">everyones own pick (who won their final)</p>
-      <ul class="facts">
+      <ul class="people">
         {% for p in picks %}
-          <li><span>{{ p['display_name'] }}</span>{{ p['name'] }}</li>
+          <li>
+            <span class="avatar a{{ loop.index0 % 4 }}">{{ p['display_name'][0]|upper }}</span>
+            <span class="who">{{ p['display_name'] }}</span>
+            <span class="pick-of">{{ p['name'] }}</span>
+          </li>
         {% endfor %}
       </ul>
     </div>
   {% endif %}
 
   <div class="card">
-    <p class="sub">duels won (tie = higher group elo)</p>
-    <ul class="facts">
+    <p class="sub">how the bracket went (tie = higher group elo)</p>
+    <ul class="bars">
       {% for p in places %}
-        <li><span>{{ p['name'] }}</span>{{ p['wins'] }} wins &middot; {{ group.get(p['id'], 1000) }}</li>
+        <li class="{{ 'top' if loop.first }}">
+          <div class="bars-top">
+            <span>{{ p['name'] }}</span>
+            <span>{{ p['wins'] }} {{ "win" if p['wins'] == 1 else "wins" }}</span>
+          </div>
+          {# bar width = wins compared to the winner, so the winner is always full #}
+          <div class="bar"><span style="width: {{ (p['wins'] * 100 / max_wins)|round if max_wins else 0 }}%"></span></div>
+        </li>
       {% endfor %}
     </ul>
+
     {% if is_host %}
       <form method="post" action="{{ url_for('room.again', code=room['code']) }}">
         <button class="btn btn-solid full" type="submit">Play again (same group)</button>

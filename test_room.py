@@ -120,7 +120,8 @@ bala.post(f"/room/{code}/finish")
 assert query("SELECT status FROM room")[0][0] == "swiping"
 ali.post(f"/room/{code}/finish")
 r = bala.get(f"/room/{code}", follow_redirects=True)
-assert f"Go eat at {deck[0]['name']}".encode() in r.data.replace(b"&#39;", b"'")
+assert b"picked" in r.data
+assert f"<h1>{deck[0]['name']}</h1>".encode() in r.data.replace(b"&#39;", b"'")
 assert b"ali" in r.data and b"bala" in r.data, "everyones own pick shows"
 
 # play again = same room, round 2, everyone not done anymore, group elo kept

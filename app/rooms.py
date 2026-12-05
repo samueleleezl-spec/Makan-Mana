@@ -371,6 +371,8 @@ def results(code):
         picks=picks,
         group=group,
         is_host=room["host_id"] == g.user["id"],
+        max_wins=places[0]["wins"],  # the longest bar, the rest are a % of it
+        halal_labels=HALAL_LABELS,
     )
 
 

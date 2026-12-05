@@ -34,11 +34,12 @@
     <div class="card">
       <h1>Ur rooms</h1>
       <p class="sub">ur saved groups, the group elo carries over every round</p>
-      <ul class="facts">
+      <ul class="people">
         {% for r in my_rooms %}
           <li>
-            <a href="{{ url_for('room.show', code=r['code']) }}">{{ r['name'] or r['code'] }}</a>
-            <span>round {{ r['round'] }} &middot; {{ r['status'] }}</span>
+            <span class="avatar a{{ loop.index0 % 4 }}">{{ (r['name'] or r['code'])[0]|upper }}</span>
+            <a class="who" href="{{ url_for('room.show', code=r['code']) }}">{{ r['name'] or r['code'] }}</a>
+            <span class="pill {{ 'pill-done' if r['status'] == 'done' else 'pill-wait' }}">round {{ r['round'] }} &middot; {{ r['status'] }}</span>
           </li>
         {% endfor %}
       </ul>
