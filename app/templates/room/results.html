@@ -3,10 +3,10 @@
 {% block content %}
 <div class="pair solo">
   <div class="card">
-    <p class="sub">room {{ room['code'] }} decided, no more arguing</p>
+    <p class="sub">{{ room['name'] or "room " ~ room['code'] }} decided, no more arguing</p>
     <h1>Go eat at {{ winner['name'] }}</h1>
-    {% if winner['yes'] == 0 %}
-      <p class="hint">nobody swiped yes on anything lol, so the best rated one wins</p>
+    {% if winner['wins'] == 0 %}
+      <p class="hint">nobody finished a bracket lol, so the groups best rated one wins</p>
     {% endif %}
     {% set place = winner %}
     {% include "decide/_facts.html" %}
@@ -15,15 +15,25 @@
     {% endif %}
   </div>
 
+  {% if picks %}
+    <div class="card">
+      <p class="sub">everyones own pick (who won their final)</p>
+      <ul class="facts">
+        {% for p in picks %}
+          <li><span>{{ p['display_name'] }}</span>{{ p['name'] }}</li>
+        {% endfor %}
+      </ul>
+    </div>
+  {% endif %}
+
   <div class="card">
-    <p class="sub">the rest</p>
+    <p class="sub">duels won (tie = higher group elo)</p>
     <ul class="facts">
-      <li><span>{{ winner['name'] }}</span>&#9829; {{ winner['yes'] }}</li>
-      {% for p in others %}
-        <li><span>{{ p['name'] }}</span>&#9829; {{ p['yes'] }}</li>
+      {% for p in places %}
+        <li><span>{{ p['name'] }}</span>{{ p['wins'] }} wins &middot; {{ group.get(p['id'], 1000) }}</li>
       {% endfor %}
     </ul>
-    <a class="btn btn-ghost full" href="{{ url_for('room.index') }}">New room</a>
+    <a class="btn btn-ghost full" href="{{ url_for('room.index') }}">Back to rooms</a>
   </div>
 </div>
 {% endblock %}

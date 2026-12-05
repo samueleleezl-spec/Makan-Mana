@@ -56,11 +56,12 @@ CREATE TABLE IF NOT EXISTS room_place (
   PRIMARY KEY (room_id, round, restaurant_id)
 );
 
--- every swipe. liked 1 = swiped right (yes), 0 = left (nope)
-CREATE TABLE IF NOT EXISTS swipe (
-  room_id        INTEGER NOT NULL,
-  user_id        INTEGER NOT NULL,
-  restaurant_id  INTEGER NOT NULL,
-  liked          INTEGER NOT NULL,
-  PRIMARY KEY (room_id, user_id, restaurant_id)
+-- every duel in everyones bracket. who picked what over what, which round
+CREATE TABLE IF NOT EXISTS duel (
+  id         INTEGER PRIMARY KEY,
+  room_id    INTEGER NOT NULL,
+  round      INTEGER NOT NULL,
+  user_id    INTEGER NOT NULL,
+  winner_id  INTEGER NOT NULL,
+  loser_id   INTEGER NOT NULL
 );

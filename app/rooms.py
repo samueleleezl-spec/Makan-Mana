@@ -1,5 +1,6 @@
 """group decide room. host makes a room, sends the code to the gc,
-everyone joins, then (next steps) everyone swipes the same deck of places"""
+everyone joins, then everyone does a bracket: 2 places at a time, tap
+the one u want, winner goes to the next stage till the final"""
 import random
 
 from flask import (
@@ -169,34 +170,33 @@ def start(code):
     return redirect(url_for("room.show", code=room["code"]))
 
 
-def finish_swiping(room):
-    db = get_db()
-    # done = 1 only if it was 0, so if u somehow finish twice (double
-    # click etc) the elo doesnt get counted twice. rowcount = rows changed
-    cur = db.execute(
-        "UPDATE room_member SET done = 1 WHERE room_id = ? AND user_id = ? AND done = 0",
-        (room["id"], g.user["id"]),
-    )
-    db.commit()
-    if cur.rowcount == 0:
-        return
-
-    swipes = db.execute(
-        "SELECT restaurant_id, liked FROM swipe WHERE room_id = ? AND user_id = ?",
-        (room["id"], g.user["id"]),
-    ).fetchall()
-    yes = [s["restaurant_id"] for s in swipes if s["liked"]]
-    nope = [s["restaurant_id"] for s in swipes if not s["liked"]]
-    # every place u swiped right beats every place u swiped left = lees elo
-    # matches. 3 yes and 5 nope = 15 matches
-    for winner in yes:
-        for loser in nope:
-            save_match(winner, loser)
+def next_duel(deck, winners):
+    """deck = place ids in bracket order, winners = who u picked in each
+    duel so far, in order. replays ur bracket from the start and gives back
+    the next duel as (left, right, places left in this stage), or None if
+    ur bracket is done.
+    8 places: 4 duels, the 4 winners do 2 duels, the 2 winners do the final"""
+    stage = deck
+    i = 0  # which of ur picks were up to
+    while len(stage) > 1:
+        next_stage = []
+        # zip(stage[0::2], stage[1::2]) pairs them up: (1st, 2nd), (3rd, 4th)...
+        for left, right in zip(stage[0::2], stage[1::2]):
+            if i < len(winners):
+                next_stage.append(winners[i])
+                i += 1
+            else:
+                return left, right, len(stage)
+        stage = next_stage
+    return None
 
 
-@bp.route("/<code>/swipe", methods=("GET", "POST"))
+STAGE_NAMES = {8: "round 1", 4: "semi final", 2: "final"}
+
+
+@bp.route("/<code>/play", methods=("GET", "POST"))
 @login_required
-def swipe(code):
+def play(code):
     room = get_room(code)
     db = get_db()
     member = db.execute(
@@ -206,54 +206,63 @@ def swipe(code):
     if member is None or member["done"] or room["status"] != "swiping":
         return redirect(url_for("room.show", code=room["code"]))
 
-    if request.method == "POST":
-        place_id = request.form.get("place_id", type=int)
-        liked = "yes" in request.form  # which button got pressed
-        # only places in this rooms deck count, so nobody can post random ids
-        in_deck = db.execute(
-            "SELECT 1 FROM room_place WHERE room_id = ? AND restaurant_id = ?",
-            (room["id"], place_id),
-        ).fetchone()
-        if in_deck:
-            db.execute(
-                "INSERT OR IGNORE INTO swipe (room_id, user_id, restaurant_id, liked)"
-                " VALUES (?, ?, ?, ?)",
-                (room["id"], g.user["id"], place_id, liked),
-            )
-            db.commit()
-        # back to this page with GET so refreshing doesnt swipe again
-        return redirect(url_for("room.swipe", code=room["code"]))
+    deck = [row["restaurant_id"] for row in db.execute(
+        "SELECT restaurant_id FROM room_place WHERE room_id = ? AND round = ?"
+        " ORDER BY position",
+        (room["id"], room["round"]),
+    )]
+    winners = [row["winner_id"] for row in db.execute(
+        "SELECT winner_id FROM duel WHERE room_id = ? AND round = ? AND user_id = ?"
+        " ORDER BY id",
+        (room["id"], room["round"], g.user["id"]),
+    )]
+    duel = next_duel(deck, winners)
 
-    # next card = the first place in the deck u havent swiped yet
-    place = db.execute(
-        "SELECT restaurant.* FROM room_place"
-        " JOIN restaurant ON restaurant.id = room_place.restaurant_id"
-        " WHERE room_place.room_id = ? AND restaurant.id NOT IN"
-        " (SELECT restaurant_id FROM swipe WHERE room_id = ? AND user_id = ?)"
-        " ORDER BY room_place.position LIMIT 1",
-        (room["id"], room["id"], g.user["id"]),
-    ).fetchone()
-    if place is None:
-        finish_swiping(room)
-        flash("ur done, wait for the rest")
+    if request.method == "POST" and duel is not None:
+        left, right, _ = duel
+        winner_id = request.form.get("winner_id", type=int)
+        # only the 2 places in ur current duel count, so nobody can post
+        # random ids, and double tapping doesnt count twice
+        if winner_id in (left, right):
+            loser_id = right if winner_id == left else left
+            db.execute(
+                "INSERT INTO duel (room_id, round, user_id, winner_id, loser_id)"
+                " VALUES (?, ?, ?, ?, ?)",
+                (room["id"], room["round"], g.user["id"], winner_id, loser_id),
+            )
+            # every tap = one of lees elo matches, for everyone, u and ur group
+            save_match(winner_id, loser_id, user_id=g.user["id"], room_id=room["id"])
+        # back with GET so refreshing the page doesnt pick again
+        return redirect(url_for("room.play", code=room["code"]))
+
+    if duel is None:
+        db.execute(
+            "UPDATE room_member SET done = 1 WHERE room_id = ? AND user_id = ?",
+            (room["id"], g.user["id"]),
+        )
+        db.commit()
+        flash("ur bracket is done, wait for the rest")
         return redirect(url_for("room.show", code=room["code"]))
 
-    total = db.execute(
-        "SELECT count(*) FROM room_place WHERE room_id = ?", (room["id"],)
-    ).fetchone()[0]
-    swiped = db.execute(
-        "SELECT count(*) FROM swipe WHERE room_id = ? AND user_id = ?",
-        (room["id"], g.user["id"]),
-    ).fetchone()[0]
+    left, right, stage = duel
+    rows = db.execute(
+        "SELECT * FROM restaurant WHERE id IN (?, ?)", (left, right)
+    ).fetchall()
+    places = {row["id"]: row for row in rows}
     return render_template(
-        "room/swipe.html", room=room, place=place, number=swiped + 1, total=total
+        "room/play.html",
+        room=room,
+        pair=[places[left], places[right]],
+        stage=STAGE_NAMES[stage],
+        tap=len(winners) + 1,
+        taps=len(deck) - 1,  # 8 places = 7 duels
     )
 
 
 @bp.route("/<code>/smartpick", methods=("POST",))
 @login_required
 def smartpick(code):
-    # for when the gc is too lazy to swipe. host gets the normal 2 picks
+    # for when the gc is too lazy to do the bracket. host gets the normal 2 picks
     # with the rooms filters, same page as decide for me
     room = get_room(code)
     if room["host_id"] != g.user["id"]:
@@ -295,27 +304,46 @@ def results(code):
     if room["status"] != "done":
         return redirect(url_for("room.show", code=room["code"]))
 
-    # every place in the deck + how many ppl swiped yes on it. LEFT JOIN so
-    # places nobody swiped still show up, COALESCE turns their empty sum into 0
-    places = get_db().execute(
-        "SELECT restaurant.*, COALESCE(SUM(swipe.liked), 0) AS yes"
-        " FROM room_place"
+    db = get_db()
+    # every place in this rounds deck + how many duels it won. LEFT JOIN so
+    # places that never won still show up (with 0)
+    places = db.execute(
+        "SELECT restaurant.*, COUNT(duel.id) AS wins FROM room_place"
         " JOIN restaurant ON restaurant.id = room_place.restaurant_id"
-        " LEFT JOIN swipe ON swipe.room_id = room_place.room_id"
-        "  AND swipe.restaurant_id = room_place.restaurant_id"
-        " WHERE room_place.room_id = ? GROUP BY restaurant.id",
-        (room["id"],),
+        " LEFT JOIN duel ON duel.room_id = room_place.room_id"
+        "  AND duel.round = room_place.round"
+        "  AND duel.winner_id = room_place.restaurant_id"
+        " WHERE room_place.room_id = ? AND room_place.round = ?"
+        " GROUP BY restaurant.id",
+        (room["id"], room["round"]),
     ).fetchall()
 
-    # most yes wins. tie = higher elo wins (missing elo = 1000)
-    ratings = get_ratings()
+    # most wins = winner. tie = higher group elo
+    group = get_group_ratings(room["id"])
     places = sorted(
         places,
-        key=lambda p: (p["yes"], ratings.get(p["id"], 1000)),
+        key=lambda p: (p["wins"], group.get(p["id"], STARTING_RATING)),
         reverse=True,
     )
+
+    # each persons own pick = whoever won their final (their last duel)
+    picks = db.execute(
+        "SELECT user.display_name, restaurant.name FROM duel"
+        " JOIN user ON user.id = duel.user_id"
+        " JOIN restaurant ON restaurant.id = duel.winner_id"
+        " WHERE duel.id IN (SELECT MAX(id) FROM duel WHERE room_id = ? AND round = ?"
+        "  GROUP BY user_id)"
+        " AND duel.user_id IN (SELECT user_id FROM room_member WHERE room_id = ? AND done = 1)",
+        (room["id"], room["round"], room["id"]),
+    ).fetchall()
+
     return render_template(
-        "room/results.html", room=room, winner=places[0], others=places[1:], ratings=ratings
+        "room/results.html",
+        room=room,
+        winner=places[0],
+        places=places,
+        picks=picks,
+        group=group,
     )
 
 

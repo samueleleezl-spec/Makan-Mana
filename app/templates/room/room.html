@@ -26,7 +26,7 @@
   </ul>
 
   {% if room['status'] == 'swiping' %}
-    <p class="progress">{{ done_count }} / {{ members|length }} done swiping</p>
+    <p class="progress">{{ done_count }} / {{ members|length }} done</p>
   {% endif %}
 
   <p class="sub">whos in ({{ members|length }})</p>
@@ -34,7 +34,7 @@
     {% for m in members %}
       <li>
         {{ m['display_name'] }}{% if m['id'] == room['host_id'] %} (host){% endif %}
-        {% if room['status'] == 'swiping' %}<span>{{ "done &#10003;"|safe if m['done'] else "swiping..." }}</span>{% endif %}
+        {% if room['status'] == 'swiping' %}<span>{{ "done &#10003;"|safe if m['done'] else "picking..." }}</span>{% endif %}
       </li>
     {% endfor %}
   </ul>
@@ -42,20 +42,24 @@
   {% if room['status'] == 'waiting' %}
     {% if is_host %}
       <form method="post" action="{{ url_for('room.start', code=room['code']) }}">
-        <button class="btn btn-solid full" type="submit">Start swiping</button>
+        <button class="btn btn-solid full" type="submit">Start the bracket</button>
       </form>
       <p class="hint center">wait for everyone to join first, the deck gets dealt when u press it</p>
       <form method="post" action="{{ url_for('room.smartpick', code=room['code']) }}">
-        <button class="btn btn-ghost full" type="submit">Too lazy to swipe? Smart pick for us</button>
+        <button class="btn btn-ghost full" type="submit">Too lazy? Smart pick for us</button>
       </form>
     {% else %}
       <p class="hint center">waiting for the host to start</p>
     {% endif %}
   {% elif room['status'] == 'swiping' and is_member %}
     {% if me_done %}
-      <p class="hint center">ur done swiping, waiting for the rest</p>
+      {% if done_count < members|length %}
+        <p class="hint center">ur bracket is done, waiting for the rest</p>
+      {% else %}
+        <p class="hint center">everyones done!</p>
+      {% endif %}
     {% else %}
-      <a class="btn btn-solid full" href="{{ url_for('room.swipe', code=room['code']) }}">Start swiping</a>
+      <a class="btn btn-solid full" href="{{ url_for('room.play', code=room['code']) }}">Play ur bracket</a>
     {% endif %}
     {% if is_host %}
       <form method="post" action="{{ url_for('room.finish', code=room['code']) }}">
