@@ -100,5 +100,25 @@ select{width:100%;padding:13px 14px;font:400 1rem var(--body);color:var(--ink);b
 .pick-cta{font-weight:700;color:var(--red);font-size:.9rem}
 .or{align-self:center;display:grid;place-items:center;width:46px;height:46px;border-radius:50%;background:var(--ink);color:#fff;font:800 .9rem var(--display)}
 .maps{margin-top:18px}
-.code{font-size:2.6rem;letter-spacing:.12em}
-.progress{margin-top:18px;padding:12px;border-radius:12px;background:var(--yellow);text-align:center;font-weight:700}
+
+/* room lobby. big code like quizlet, ppl list like a playstation party */
+.lobby{width:100%;max-width:440px;display:grid;gap:14px}
+.code-box{display:grid;gap:2px;margin-top:16px;padding:18px;border:2px dashed var(--line);border-radius:16px;background:var(--sand);text-align:center}
+.code-box .sub{margin:0}
+.code{font:800 2.6rem/1.1 var(--display);letter-spacing:.14em}
+.filters{margin-top:16px}
+.people{margin-top:8px}
+.people li{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
+.avatar{display:grid;place-items:center;flex:none;width:38px;height:38px;border-radius:50%;font-weight:800;color:#fff;background:var(--red)}
+.a1{background:var(--green)} .a2{background:var(--yellow);color:var(--ink)} .a3{background:var(--ink)}
+.who{flex:1;display:flex;align-items:center;gap:8px;font-weight:700}
+.pill{padding:3px 9px;border-radius:99px;font-size:.72rem;font-weight:700;background:var(--sand);color:var(--muted)}
+.pill-done{background:#DDF3E8;color:var(--green)}
+.pill-wait{background:#FFF1C7;color:#8A6400}
+.bar{height:10px;border-radius:99px;background:var(--line);overflow:hidden}
+.bar span{display:block;height:100%;border-radius:99px;background:var(--green)}
+.bar-label{margin:6px 0 10px;font-weight:700;font-size:.9rem}
+.empty{padding:14px 0 4px;text-align:center;color:var(--muted)}
+.faves{margin:6px 0 0 18px}
+.faves li{display:flex;justify-content:space-between;padding:6px 0;font-weight:700}
+.faves span{flex:none;margin-left:10px;color:var(--muted);font-weight:500;font-size:.85rem}
