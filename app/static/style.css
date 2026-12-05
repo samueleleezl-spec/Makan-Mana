@@ -78,3 +78,4 @@ select{width:100%;padding:13px 14px;font:400 1rem var(--body);color:var(--ink);b
 .swipe-card h1{font-size:2.2rem;margin-top:6px}
 .swipe-btns{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:22px}
 .swipe-btns .btn{padding:20px 10px;font-size:1.15rem}
+.progress{margin-top:18px;padding:12px;border-radius:12px;background:var(--yellow);text-align:center;font-weight:700}

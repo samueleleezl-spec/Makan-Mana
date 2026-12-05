@@ -1,5 +1,10 @@
 {% extends "base.html" %}
 {% block title %}Room {{ room['code'] }} &middot; Makan Mana{% endblock %}
+{% block head %}
+  {# reloads the page every 10 sec so u see ppl join and finish swiping,
+     no javascript needed. stops once the room is done #}
+  {% if room['status'] != 'done' %}<meta http-equiv="refresh" content="10">{% endif %}
+{% endblock %}
 {% block content %}
 <div class="card">
   {% if not is_member %}
@@ -20,10 +25,17 @@
     <li><span>budget</span>{{ room['budget'] or "any" }}</li>
   </ul>
 
+  {% if room['status'] == 'swiping' %}
+    <p class="progress">{{ done_count }} / {{ members|length }} done swiping</p>
+  {% endif %}
+
   <p class="sub">whos in ({{ members|length }})</p>
   <ul class="facts">
     {% for m in members %}
-      <li>{{ m['display_name'] }}{% if m['id'] == room['host_id'] %}<span>host</span>{% endif %}</li>
+      <li>
+        {{ m['display_name'] }}{% if m['id'] == room['host_id'] %} (host){% endif %}
+        {% if room['status'] == 'swiping' %}<span>{{ "done &#10003;"|safe if m['done'] else "swiping..." }}</span>{% endif %}
+      </li>
     {% endfor %}
   </ul>
 

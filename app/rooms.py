@@ -226,4 +226,5 @@ def show(code):
         is_member=g.user["id"] in member_ids,
         is_host=room["host_id"] == g.user["id"],
         me_done=me_done,
+        done_count=sum(m["done"] for m in members),
     )
