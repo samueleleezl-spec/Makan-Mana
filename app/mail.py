@@ -1,14 +1,35 @@
 import os
+import smtplib
 from datetime import datetime
+from email.message import EmailMessage
 
 from flask import current_app
 
 
 def send_mail(to, subject, body):
-    """no real email yet. gmail smtp needs an app password and thats a whole
-    day of pain, so for now every email just turns into a txt file in
-    logs/mail and gets printed in the terminal so u can copy the link.
-    when we do real email, only this function has to change"""
+    """sends a real email thru gmail if MAIL_USERNAME and MAIL_PASSWORD are in
+    instance/config.py. if theyre not there (tests, or teammates who dont
+    have the password) it does the old fake email instead"""
+    user = current_app.config.get("MAIL_USERNAME")
+    password = current_app.config.get("MAIL_PASSWORD")
+
+    if user and password:
+        msg = EmailMessage()
+        msg["From"] = user
+        msg["To"] = to
+        msg["Subject"] = subject
+        msg.set_content(body)
+        try:
+            # 465 = gmail's port where everything is encrypted from the start
+            with smtplib.SMTP_SSL("smtp.gmail.com", 465, timeout=10) as smtp:
+                smtp.login(user, password)
+                smtp.send_message(msg)
+            return
+        except (smtplib.SMTPException, OSError) as e:
+            # wrong password, no wifi etc. dont crash the whole sign up over
+            # it, just save the fake email so the link isnt lost
+            print(f"\n[real email failed: {e}] saving it as a fake one instead")
+
     folder = current_app.config["MAIL_DIR"]
     os.makedirs(folder, exist_ok=True)
 
