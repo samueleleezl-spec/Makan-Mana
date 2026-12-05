@@ -85,6 +85,13 @@ def login():
             # and pretend to be user 1. only putting the id in, not the email
             session.clear()
             session["user_id"] = user["id"]
+            # opened a room link while logged out? go back to the room after.
+            # only paths on our own site tho (one / at the start, no \) or
+            # someone could make a login link that sends u to a scam site
+            next_page = request.args.get("next", "")
+            safe = next_page.startswith("/") and not next_page.startswith("//")
+            if safe and "\\" not in next_page:
+                return redirect(next_page)
             return redirect(url_for("home"))
 
         flash(error)
@@ -118,7 +125,8 @@ def login_required(view):
     @functools.wraps(view)
     def wrapped_view(**kwargs):
         if g.user is None:
-            return redirect(url_for("auth.login"))
+            # remember where u were going so login can send u back there
+            return redirect(url_for("auth.login", next=request.path))
         return view(**kwargs)
 
     return wrapped_view
