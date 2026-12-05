@@ -141,9 +141,6 @@
             {% elif open_now == False %}
               <li class="closed-now">🔴 Closed</li>
             {% endif %}
-            {% if r['price'] %}
-              <li>💰 {{ r['price'] }}</li>
-            {% endif %}
             <li>🕗 {{ r['opening_hours'] or 'Hours not listed' }}</li>
           </ul>
           <a class="btn btn-line" href="{{ r['map_link'] }}" target="_blank" rel="noopener">View on map</a>
