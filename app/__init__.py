@@ -25,9 +25,17 @@ def is_open(open_time, close_time):
 def create_app():
     app = Flask(__name__, instance_relative_config=True)
     app.config.from_mapping(
-        SECRET_KEY="yujiandzarif",  #cookie key only us developer and moderator can see
+        SECRET_KEY="dev",  # only good enough for running it on ur own laptop
         DATABASE=os.path.join(app.instance_path, "makanmana.sqlite"),
+        # where the fake emails go (see mail.py). the test points this
+        # somewhere else so it doesnt fill up the real folder
+        MAIL_DIR=os.path.join(os.path.dirname(app.root_path), "logs", "mail"),
     )
+
+    # the real secret key goes in instance/config.py. git ignores instance/ so
+    # it never ends up on github. no file = it just keeps using "dev"
+    # this matters now bc the email links get signed with this key
+    app.config.from_pyfile("config.py", silent=True)
 
     os.makedirs(app.instance_path, exist_ok=True)
 
@@ -39,6 +47,17 @@ def create_app():
 
     from . import sync
     app.register_blueprint(sync.bp)
+
+    from . import decide
+    app.register_blueprint(decide.bp)
+
+    @app.cli.command("init-rooms")
+    def init_rooms():
+        """makes my tables (ratings + rooms). doesnt touch users or
+        restaurants. run: flask --app run init-rooms"""
+        with app.open_resource("rooms.sql") as f:
+            db.get_db().executescript(f.read().decode("utf8"))
+        print("ratings + rooms tables ready")
 
     @app.route("/")
     def home():
