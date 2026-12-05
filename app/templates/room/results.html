@@ -55,6 +55,11 @@
       </form>
     {% endif %}
     <a class="btn btn-ghost full" href="{{ url_for('room.index') }}">Back to rooms</a>
+    {% if is_member %}
+      <form method="post" action="{{ url_for('room.leave', code=room['code']) }}">
+        <button class="btn-link danger" type="submit">leave this room</button>
+      </form>
+    {% endif %}
   </div>
 </div>
 {% endblock %}

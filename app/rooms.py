@@ -148,6 +148,32 @@ def join(code):
     return redirect(url_for("room.show", code=room["code"]))
 
 
+@bp.route("/<code>/leave", methods=("POST",))
+@login_required
+def leave(code):
+    room = get_room(code)
+    db = get_db()
+    db.execute(
+        "DELETE FROM room_member WHERE room_id = ? AND user_id = ?",
+        (room["id"], g.user["id"]),
+    )
+    # host left = whoever joined next becomes the host. rowid = the order
+    # rows got added, so ORDER BY rowid = who joined first
+    if room["host_id"] == g.user["id"]:
+        next_host = db.execute(
+            "SELECT user_id FROM room_member WHERE room_id = ? ORDER BY rowid LIMIT 1",
+            (room["id"],),
+        ).fetchone()
+        if next_host is not None:
+            db.execute(
+                "UPDATE room SET host_id = ? WHERE id = ?",
+                (next_host["user_id"], room["id"]),
+            )
+    db.commit()
+    flash(f"u left {room['name'] or room['code']}")
+    return redirect(url_for("room.index"))
+
+
 @bp.route("/<code>/start", methods=("POST",))
 @login_required
 def start(code):
@@ -373,6 +399,10 @@ def results(code):
         picks=picks,
         group=group,
         is_host=room["host_id"] == g.user["id"],
+        is_member=db.execute(
+            "SELECT 1 FROM room_member WHERE room_id = ? AND user_id = ?",
+            (room["id"], g.user["id"]),
+        ).fetchone() is not None,
         max_wins=places[0]["wins"],  # the longest bar, the rest are a % of it
     )
 

@@ -151,6 +151,18 @@ assert query("SELECT restaurant_id FROM room_place WHERE round = 2 AND position 
 ali.post("/room/new", data={"name": "the boys"})
 assert b"the boys" in ali.get("/room/").data
 
+# leaving: bala leaves = gone from the room and from her rooms list
+code3 = ali.post("/room/new", data={"name": "leave test"}).headers["Location"].split("/")[-1]
+bala.post(f"/room/{code3}/join")
+r = bala.post(f"/room/{code3}/leave", follow_redirects=True)
+assert b"u left leave test" in r.data
+assert query("SELECT count(*) FROM room_member WHERE room_id = (SELECT id FROM room WHERE code = ?)", (code3,))[0][0] == 1
+# host leaves = the next person becomes host
+bala.post(f"/room/{code3}/join")
+ali.post(f"/room/{code3}/leave")
+bala_id = query("SELECT id FROM user WHERE email = 'bala@test.com'")[0][0]
+assert query("SELECT host_id FROM room WHERE code = ?", (code3,))[0][0] == bala_id
+
 # smart pick for us in a new room gives 2 cards
 code2 = ali.post("/room/new", data={}).headers["Location"].split("/")[-1]
 r = ali.post(f"/room/{code2}/smartpick")
