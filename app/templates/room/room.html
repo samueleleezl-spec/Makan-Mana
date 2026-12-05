@@ -45,6 +45,9 @@
         <button class="btn btn-solid full" type="submit">Start swiping</button>
       </form>
       <p class="hint center">wait for everyone to join first, the deck gets dealt when u press it</p>
+      <form method="post" action="{{ url_for('room.smartpick', code=room['code']) }}">
+        <button class="btn btn-ghost full" type="submit">Too lazy to swipe? Smart pick for us</button>
+      </form>
     {% else %}
       <p class="hint center">waiting for the host to start</p>
     {% endif %}

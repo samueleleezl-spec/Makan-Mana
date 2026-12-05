@@ -9,7 +9,7 @@ from flask import (
 from .auth import login_required
 from .db import get_db
 from .decide import get_ratings, save_match
-from .pick import deal
+from .pick import deal, smart_pick
 
 bp = Blueprint("room", __name__, url_prefix="/room")
 
@@ -204,6 +204,31 @@ def swipe(code):
     ).fetchone()[0]
     return render_template(
         "room/swipe.html", room=room, place=place, number=swiped + 1, total=total
+    )
+
+
+@bp.route("/<code>/smartpick", methods=("POST",))
+@login_required
+def smartpick(code):
+    # for when the gc is too lazy to swipe. host gets the normal 2 picks
+    # with the rooms filters, same page as decide for me
+    room = get_room(code)
+    if room["host_id"] != g.user["id"]:
+        flash("only the host can do that")
+        return redirect(url_for("room.show", code=room["code"]))
+
+    restaurants = get_db().execute("SELECT * FROM restaurant").fetchall()
+    finalists = smart_pick(
+        restaurants, room["halal_only"], room["budget"], ratings=get_ratings()
+    )
+    if not finalists:
+        flash("nothing matches the room filters")
+        return redirect(url_for("room.show", code=room["code"]))
+    return render_template(
+        "decide/pick.html",
+        finalists=finalists,
+        halal_only=room["halal_only"],
+        budget=room["budget"],
     )
 
 
