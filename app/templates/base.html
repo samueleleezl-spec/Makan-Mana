@@ -14,7 +14,7 @@
 
 <header class="nav">
   <a class="logo" href="{{ url_for('home') }}"><span class="logo-mark">&#127836;</span>Makan Mana</a>
-  <div class="auth">
+  <div class="auth{% if g.user %} auth-in{% endif %}">
     {% if g.user %}
       <a class="btn btn-ghost btn-sm" href="{{ url_for('decide.form') }}">Decide for me</a>
       <a class="btn btn-ghost btn-sm" href="{{ url_for('room.index') }}">Group room</a>
@@ -25,6 +25,20 @@
       <a class="btn btn-solid btn-sm" href="{{ url_for('auth.register') }}">Sign up</a>
     {% endif %}
   </div>
+
+  {# phones only: 4 buttons dont fit, so they go in a menu. <details> opens
+     and closes when u tap the summary, the browser does it, no javascript #}
+  {% if g.user %}
+    <details class="menu">
+      <summary class="btn btn-ghost btn-sm">&#9776; Menu</summary>
+      <div class="menu-links">
+        <a href="{{ url_for('decide.form') }}">Decide for me</a>
+        <a href="{{ url_for('room.index') }}">Group room</a>
+        <a href="{{ url_for('auth.me') }}">{{ g.user['display_name'] }}</a>
+        <a class="menu-out" href="{{ url_for('auth.logout') }}">Log out</a>
+      </div>
+    </details>
+  {% endif %}
 </header>
 
 <main>

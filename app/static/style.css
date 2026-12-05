@@ -148,6 +148,8 @@ a.who{color:var(--ink);text-decoration:none}
 .duel-pair.solo{grid-template-columns:minmax(0,1fr);max-width:340px;margin:0 auto}
 .duel-actions{max-width:420px;margin:6px auto 0;text-align:center}
 .btn-link{display:inline-block;margin-top:14px;color:var(--muted);font-weight:700;font-size:.9rem}
+button.btn-link{display:block;margin:16px auto 0;padding:0;border:0;background:none;font-family:inherit;text-decoration:underline;cursor:pointer}
+.btn-link.danger{color:var(--red-dark)}
 .winner .chips{margin-top:4px}
 
 /* phone sizes for the cards. down here at the bottom so they win over the
@@ -161,4 +163,18 @@ a.who{color:var(--ink);text-decoration:none}
   .photo-empty{font-size:1.5rem}
   .photo-soon{font-size:.62rem}
   .winner h1{font-size:1.8rem}
+}
+
+/* phone menu. hidden on big screens, on phones it replaces the 4 buttons */
+.menu{display:none;position:relative}
+.menu summary{list-style:none}
+.menu summary::-webkit-details-marker{display:none}
+.menu-links{position:absolute;right:0;top:calc(100% + 8px);z-index:10;display:grid;min-width:190px;padding:8px;background:var(--paper);border:1px solid var(--line);border-radius:16px;box-shadow:0 10px 30px rgba(0,0,0,.12)}
+.menu-links a{padding:12px 14px;border-radius:10px;color:var(--ink);font-weight:700;text-decoration:none}
+.menu-links a:hover{background:var(--sand)}
+.menu-links .menu-out{color:var(--red)}
+@media (max-width:600px){
+  .auth-in{display:none}
+  .menu{display:block}
+  .logo{font-size:1.2rem}
 }
