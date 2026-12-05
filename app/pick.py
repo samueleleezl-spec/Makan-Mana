@@ -54,18 +54,6 @@ def matches(place, halal_only, budget):
     return True
 
 
-def deal(places, halal_only=False, budget=None, ratings=None, size=8):
-    """the deck for a group room. same raffle as smart pick (better elo =
-    more tickets) but keeps drawing till it has 8 different places"""
-    pool = [p for p in places if matches(p, halal_only, budget)]
-    deck = []
-    while pool and len(deck) < size:
-        place = draw(pool, (), ratings or {})
-        deck.append(place)
-        pool.remove(place)  # so the same place cant get drawn twice
-    return deck
-
-
 def smart_pick(places, halal_only=False, budget=None, skip_ids=(), recent_ids=(),
                ratings=None):
     """gives back 2 places (or 1, or none if nothing matches).

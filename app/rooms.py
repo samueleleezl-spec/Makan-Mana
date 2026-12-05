@@ -8,13 +8,23 @@ from flask import (
 
 from .auth import login_required
 from .db import get_db
-from .ratings import get_ratings, save_match
-from .pick import deal, smart_pick
+from .elo import STARTING_RATING
+from .pick import matches, smart_pick
+from .ratings import (
+    get_group_ratings, get_personal_ratings, get_ratings, save_match
+)
 
 bp = Blueprint("room", __name__, url_prefix="/room")
 
 # no 0/O or 1/I so nobody types the code wrong
 CODE_LETTERS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
+
+# bracket order like a real tournament. for 8: best vs worst (1v8), 4v5,
+# 2v7, 3v6, so the 2 best can only meet in the final. numbers = spot in
+# the ranked list, starting at 0
+SEED_ORDER = {8: [0, 7, 3, 4, 1, 6, 2, 5], 4: [0, 3, 1, 2], 2: [0, 1]}
+# how many random new places go in each bracket so u still find new spots
+NEW_SPOTS = {8: 2, 4: 1, 2: 0}
 
 
 def get_room(code):
@@ -25,6 +35,34 @@ def get_room(code):
     if room is None:
         abort(404)
     return room
+
+
+def pick_deck(room, member_ids):
+    """the places for the bracket. no raffle here, its all elo:
+    score = the groups elo for a place + the average personal elo of
+    everyone in the room. top ones go in, plus a couple random new ones"""
+    restaurants = get_db().execute("SELECT * FROM restaurant").fetchall()
+    pool = [p for p in restaurants if matches(p, room["halal_only"], room["budget"])]
+    # shuffle first so ties (everyone is 1000 at the start) come out random
+    random.shuffle(pool)
+
+    group = get_group_ratings(room["id"])
+    personal = [get_personal_ratings(user_id) for user_id in member_ids]
+
+    def score(place):
+        mine = [ratings.get(place["id"], STARTING_RATING) for ratings in personal]
+        return group.get(place["id"], STARTING_RATING) + sum(mine) / len(mine)
+
+    ranked = sorted(pool, key=score, reverse=True)
+
+    # biggest bracket we can fill with the filters: 8, 4 or 2 places
+    size = next((n for n in (8, 4, 2) if len(ranked) >= n), 0)
+    if size == 0:
+        return []
+    new = NEW_SPOTS[size]
+    top = ranked[:size - new]
+    deck = top + random.sample(ranked[size - new:], new)
+    return [deck[i] for i in SEED_ORDER[size]]
 
 
 def add_member(room):
@@ -109,8 +147,12 @@ def start(code):
         return redirect(url_for("room.show", code=room["code"]))
 
     db = get_db()
-    restaurants = db.execute("SELECT * FROM restaurant").fetchall()
-    deck = deal(restaurants, room["halal_only"], room["budget"], get_ratings())
+    member_ids = [
+        row["user_id"] for row in db.execute(
+            "SELECT user_id FROM room_member WHERE room_id = ?", (room["id"],)
+        )
+    ]
+    deck = pick_deck(room, member_ids)
     if len(deck) < 2:
         flash("not enough places match ur filters, make a new room with less")
         return redirect(url_for("room.show", code=room["code"]))
@@ -118,8 +160,9 @@ def start(code):
     # enumerate gives 0, 1, 2... so we remember what order the cards go in
     for position, place in enumerate(deck):
         db.execute(
-            "INSERT INTO room_place (room_id, restaurant_id, position) VALUES (?, ?, ?)",
-            (room["id"], place["id"], position),
+            "INSERT INTO room_place (room_id, round, restaurant_id, position)"
+            " VALUES (?, ?, ?, ?)",
+            (room["id"], room["round"], place["id"], position),
         )
     db.execute("UPDATE room SET status = 'swiping' WHERE id = ?", (room["id"],))
     db.commit()

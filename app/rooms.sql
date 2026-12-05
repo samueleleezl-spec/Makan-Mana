@@ -34,6 +34,7 @@ CREATE TABLE IF NOT EXISTS room (
   halal_only  INTEGER NOT NULL DEFAULT 0,
   budget      TEXT,
   status      TEXT NOT NULL DEFAULT 'waiting',
+  round       INTEGER NOT NULL DEFAULT 1,
   created_at  TEXT NOT NULL DEFAULT (datetime('now'))
 );
 
@@ -45,13 +46,14 @@ CREATE TABLE IF NOT EXISTS room_member (
   PRIMARY KEY (room_id, user_id)
 );
 
--- the deck everyone in the room swipes, dealt once when the host starts.
--- position = the order the cards come in
+-- the deck for each round, picked when the host starts.
+-- position = where it sits in the bracket
 CREATE TABLE IF NOT EXISTS room_place (
   room_id        INTEGER NOT NULL,
+  round          INTEGER NOT NULL,
   restaurant_id  INTEGER NOT NULL,
   position       INTEGER NOT NULL,
-  PRIMARY KEY (room_id, restaurant_id)
+  PRIMARY KEY (room_id, round, restaurant_id)
 );
 
 -- every swipe. liked 1 = swiped right (yes), 0 = left (nope)
