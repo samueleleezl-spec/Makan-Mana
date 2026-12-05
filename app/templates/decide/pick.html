@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}Ur 2 picks &middot; Makan Mana{% endblock %}
+{% block content %}
+<div class="pair{% if finalists|length == 1 %} solo{% endif %}">
+  {% for place in finalists %}
+    <div class="card">
+      <h1>{{ place['name'] }}</h1>
+      {% include "decide/_facts.html" %}
+
+      {# hidden input = sends which place u picked without showing a box #}
+      <form method="post" action="{{ url_for('decide.choose') }}">
+        <input type="hidden" name="place_id" value="{{ place['id'] }}">
+        {# the other card, it loses an elo match if u pick this one #}
+        {% if finalists|length == 2 %}
+          <input type="hidden" name="other_id" value="{{ finalists[1 - loop.index0]['id'] }}">
+        {% endif %}
+        <button class="btn btn-solid full" type="submit">This one</button>
+      </form>
+
+      {% if place['map_link'] %}
+        <a class="btn btn-ghost full" href="{{ place['map_link'] }}" target="_blank" rel="noopener">Open in Google Maps</a>
+      {% endif %}
+    </div>
+
+    {# the "vs" goes between the 2 cards, not after the last one #}
+    {% if not loop.last %}<p class="vs">vs</p>{% endif %}
+  {% endfor %}
+
+  {# sends the same filters again + the 2 u just saw so they get skipped #}
+  <form method="post" action="{{ url_for('decide.pick') }}">
+    {% if halal_only %}<input type="hidden" name="halal" value="on">{% endif %}
+    <input type="hidden" name="budget" value="{{ budget or '' }}">
+    {% for place in finalists %}
+      <input type="hidden" name="skip" value="{{ place['id'] }}">
+    {% endfor %}
+    <button class="btn btn-solid full" type="submit">Show me 2 others</button>
+  </form>
+
+  <a class="btn btn-ghost full" href="{{ url_for('decide.form') }}">Change filters</a>
+</div>
+{% endblock %}

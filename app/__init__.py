@@ -26,6 +26,17 @@ def create_app():
     from . import auth
     app.register_blueprint(auth.bp)
 
+    from . import decide
+    app.register_blueprint(decide.bp)
+
+    @app.cli.command("init-rooms")
+    def init_rooms():
+        """makes my tables (ratings + rooms). doesnt touch users or
+        restaurants. run: flask --app run init-rooms"""
+        with app.open_resource("rooms.sql") as f:
+            db.get_db().executescript(f.read().decode("utf8"))
+        print("ratings + rooms tables ready")
+
     @app.route("/")
     def home():
         restaurants = db.get_db().execute(
