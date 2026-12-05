@@ -88,6 +88,17 @@ assert len({p["id"] for p in deck}) == 8, "no place twice in the deck"
 from app.pick import HALAL_LABELS
 assert all(p["halal_status"] in HALAL_LABELS for p in deck)
 
+# the same duel saved twice (2 taps at the same time) only counts once
+with app.app_context():
+    db = get_db()
+    for _ in range(2):
+        db.execute(
+            "INSERT OR IGNORE INTO duel (room_id, round, user_id, winner_id, loser_id)"
+            " VALUES (1, 1, 1, ?, ?)", (deck[0]["id"], deck[1]["id"]))
+    assert db.execute("SELECT count(*) FROM duel").fetchone()[0] == 1
+    db.execute("DELETE FROM duel")
+    db.commit()
+
 # a bracket of 8 = 7 taps. ali always picks the left one so deck[0] wins
 picked = play_bracket(ali, code, set())
 assert len(picked) == 7 and picked[-1] == deck[0]["id"]

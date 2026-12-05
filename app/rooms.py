@@ -234,13 +234,16 @@ def play(code):
         # random ids, and double tapping doesnt count twice
         if winner_id in (left, right):
             loser_id = right if winner_id == left else left
-            db.execute(
-                "INSERT INTO duel (room_id, round, user_id, winner_id, loser_id)"
+            # OR IGNORE + the one_loss_each index = if u tap twice super fast
+            # the 2nd one gets ignored. rowcount 0 = it got ignored
+            cur = db.execute(
+                "INSERT OR IGNORE INTO duel (room_id, round, user_id, winner_id, loser_id)"
                 " VALUES (?, ?, ?, ?, ?)",
                 (room["id"], room["round"], g.user["id"], winner_id, loser_id),
             )
-            # every tap = one of lees elo matches, for everyone, u and ur group
-            save_match(winner_id, loser_id, user_id=g.user["id"], room_id=room["id"])
+            if cur.rowcount == 1:
+                # every tap = one of lees elo matches, for everyone, u and ur group
+                save_match(winner_id, loser_id, user_id=g.user["id"], room_id=room["id"])
         # back with GET so refreshing the page doesnt pick again
         return redirect(url_for("room.play", code=room["code"]))
 

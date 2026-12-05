@@ -66,3 +66,9 @@ CREATE TABLE IF NOT EXISTS duel (
   winner_id  INTEGER NOT NULL,
   loser_id   INTEGER NOT NULL
 );
+
+-- in a bracket every place can only lose once (then its out). so if the
+-- same loss shows up twice its a double tap, the db just says no.
+-- its an index not part of the table so old dbs get it too when u rerun
+-- init-rooms
+CREATE UNIQUE INDEX IF NOT EXISTS one_loss_each ON duel (room_id, round, user_id, loser_id);
