@@ -53,6 +53,13 @@ for _ in range(5000):
         counts[p["id"]] += 1
 assert counts[1] < counts[2] / 2, f"recent place should show up way less: {counts}"
 
+# better elo = more tickets = shows up more. 1400 should beat a normal 1000
+counts = {p["id"]: 0 for p in places}
+for _ in range(5000):
+    for p in smart_pick(places, ratings={2: 1400}):
+        counts[p["id"]] += 1
+assert counts[2] > counts[1] * 1.2, f"high elo place should show up more: {counts}"
+
 
 # --- part 2: the actual pages, with soons real restaurants ---
 fd, db_path = tempfile.mkstemp(suffix=".sqlite")
@@ -66,6 +73,8 @@ app.config["TESTING"] = True
 with app.app_context():
     init_db()
     with app.open_resource("restaurants.sql") as f:
+        get_db().executescript(f.read().decode("utf8"))
+    with app.open_resource("rooms.sql") as f:  # my tables (elo ratings)
         get_db().executescript(f.read().decode("utf8"))
 
 c = app.test_client()

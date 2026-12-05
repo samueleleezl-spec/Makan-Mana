@@ -9,6 +9,13 @@ from .pick import smart_pick
 bp = Blueprint("decide", __name__, url_prefix="/decide")
 
 
+def get_ratings():
+    # every places elo as {id: rating}. places nobody rated yet arent in
+    # the table, smart pick counts them as 1000
+    rows = get_db().execute("SELECT restaurant_id, rating FROM restaurant_rating")
+    return {row["restaurant_id"]: row["rating"] for row in rows}
+
+
 @bp.route("/")
 @login_required
 def form():
@@ -33,7 +40,9 @@ def pick():
     recent_ids = session.get("recent", [])
 
     restaurants = get_db().execute("SELECT * FROM restaurant").fetchall()
-    finalists = smart_pick(restaurants, halal_only, budget, skip_ids, recent_ids)
+    finalists = smart_pick(
+        restaurants, halal_only, budget, skip_ids, recent_ids, get_ratings()
+    )
 
     if not finalists:
         flash("nothing matches that, try less filters")
