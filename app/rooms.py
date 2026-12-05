@@ -10,7 +10,7 @@ from flask import (
 from .auth import login_required
 from .db import get_db
 from .elo import STARTING_RATING
-from .pick import HALAL_LABELS, matches, smart_pick
+from .pick import matches, smart_pick
 from .ratings import (
     get_group_ratings, get_personal_ratings, get_ratings, save_match
 )
@@ -267,7 +267,6 @@ def play(code):
         stage=STAGE_NAMES[stage],
         tap=len(winners) + 1,
         taps=len(deck) - 1,  # 8 places = 7 duels
-        halal_labels=HALAL_LABELS,
     )
 
 
@@ -375,7 +374,6 @@ def results(code):
         group=group,
         is_host=room["host_id"] == g.user["id"],
         max_wins=places[0]["wins"],  # the longest bar, the rest are a % of it
-        halal_labels=HALAL_LABELS,
     )
 
 

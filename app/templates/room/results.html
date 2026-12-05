@@ -8,11 +8,7 @@
     {% include "_photo.html" %}
     <p class="winner-tag">&#127942; {{ room['name'] or "the gc" }} picked</p>
     <h1>{{ winner['name'] }}</h1>
-    <div class="chips">
-      {% if winner['cuisine'] %}<span class="chip">{{ winner['cuisine'] }}</span>{% endif %}
-      {% if winner['price'] %}<span class="chip">{{ winner['price'] }}</span>{% endif %}
-      {% if winner['halal_status'] in halal_labels %}<span class="chip chip-green">halal</span>{% endif %}
-    </div>
+    {% include "_chips.html" %}
     {% if winner['wins'] == 0 %}
       <p class="winner-sub">nobody finished a bracket lol, so the groups best rated one wins</p>
     {% else %}

@@ -1,0 +1,10 @@
+{# little tags for a place: food, price, halal. used on every card #}
+<span class="chips">
+  {% if place['cuisine'] %}<span class="chip">{{ place['cuisine'] }}</span>{% endif %}
+  {% if place['price'] %}<span class="chip">{{ place['price'] }}</span>{% endif %}
+  {% if place['halal_status'] in halal_labels %}
+    <span class="chip chip-green">halal</span>
+  {% elif place['halal_status'] %}
+    <span class="chip chip-muted">{{ place['halal_status'] }}</span>
+  {% endif %}
+</span>

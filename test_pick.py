@@ -91,7 +91,7 @@ assert b"Pick for me" in r.data and "RM1–20".encode() in r.data
 
 # pressing pick gives the 2 cards
 r = c.post("/decide/pick", data={"budget": ""})
-assert r.data.count(b"This one") == 2, "should show 2 places"
+assert r.data.count(b"tap to pick") == 2, "should show 2 places"
 
 # a budget nothing has = back to the form with a message
 r = c.post("/decide/pick", data={"budget": "RM999"}, follow_redirects=True)
@@ -100,7 +100,7 @@ assert b"nothing matches" in r.data
 # choosing a place shows it and remembers it, newest first, max 5
 for place_id in [1, 2, 3, 4, 5, 6]:
     r = c.post("/decide/choose", data={"place_id": place_id})
-    assert b"Go eat at" in r.data
+    assert b"no more arguing" in r.data
 with c.session_transaction() as s:
     assert s["recent"] == [6, 5, 4, 3, 2], s["recent"]
 

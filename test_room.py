@@ -154,7 +154,7 @@ assert b"the boys" in ali.get("/room/").data
 # smart pick for us in a new room gives 2 cards
 code2 = ali.post("/room/new", data={}).headers["Location"].split("/")[-1]
 r = ali.post(f"/room/{code2}/smartpick")
-assert r.data.count(b"This one") == 2
+assert r.data.count(b"tap to pick") == 2
 
 os.unlink(db_path)
 print("group room works: make, join, bracket, elo, results, smart pick")

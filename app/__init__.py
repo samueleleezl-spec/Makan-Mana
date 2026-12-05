@@ -32,6 +32,10 @@ def create_app():
     from . import rooms
     app.register_blueprint(rooms.bp)
 
+    # soons halal labels that count as halal, every template can use it
+    from .pick import HALAL_LABELS
+    app.jinja_env.globals["halal_labels"] = HALAL_LABELS
+
     @app.template_global()
     def photo(place):
         """the pic for a place, or None if nobody added one yet.

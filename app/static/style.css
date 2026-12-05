@@ -142,6 +142,14 @@ a.who{color:var(--ink);text-decoration:none}
 .winner .photo{margin-bottom:16px}
 .winner .photo-soon{color:var(--muted)}
 
+/* decide for me uses the same cards, but 1 form per card */
+.pick-form{display:flex}
+.pick-form .pick{flex:1}
+.duel-pair.solo{grid-template-columns:minmax(0,1fr);max-width:340px;margin:0 auto}
+.duel-actions{max-width:420px;margin:6px auto 0;text-align:center}
+.btn-link{display:inline-block;margin-top:14px;color:var(--muted);font-weight:700;font-size:.9rem}
+.winner .chips{margin-top:4px}
+
 /* phone sizes for the cards. down here at the bottom so they win over the
    normal sizes above (css: same rule later in the file = that one counts) */
 @media (max-width:600px){

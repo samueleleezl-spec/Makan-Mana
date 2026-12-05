@@ -16,15 +16,7 @@
       <button class="pick" type="submit" name="winner_id" value="{{ place['id'] }}">
         {% include "_photo.html" %}
         <span class="pick-name">{{ place['name'] }}</span>
-        <span class="chips">
-          {% if place['cuisine'] %}<span class="chip">{{ place['cuisine'] }}</span>{% endif %}
-          {% if place['price'] %}<span class="chip">{{ place['price'] }}</span>{% endif %}
-          {% if place['halal_status'] in halal_labels %}
-            <span class="chip chip-green">halal</span>
-          {% elif place['halal_status'] %}
-            <span class="chip chip-muted">{{ place['halal_status'] }}</span>
-          {% endif %}
-        </span>
+        {% include "_chips.html" %}
         <span class="pick-cta">tap to pick</span>
       </button>
       {% if not loop.last %}<span class="or">OR</span>{% endif %}
