@@ -8,6 +8,8 @@ import os
 import re
 import tempfile
 
+from markupsafe import escape  # same escaping jinja does, & -> &amp; etc
+
 from app import create_app
 from app.db import get_db, init_db
 
@@ -132,7 +134,7 @@ assert query("SELECT status FROM room")[0][0] == "swiping"
 ali.post(f"/room/{code}/finish")
 r = bala.get(f"/room/{code}", follow_redirects=True)
 assert b"picked" in r.data
-assert f"<h1>{deck[0]['name']}</h1>".encode() in r.data.replace(b"&#39;", b"'")
+assert f"<h1>{escape(deck[0]['name'])}</h1>".encode() in r.data
 assert b"ali" in r.data and b"bala" in r.data, "everyones own pick shows"
 
 # play again = same room, round 2, everyone not done anymore, group elo kept

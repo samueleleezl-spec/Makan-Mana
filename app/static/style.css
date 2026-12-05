@@ -71,11 +71,6 @@ select{width:100%;padding:13px 14px;font:400 1rem var(--body);color:var(--ink);b
   .pair .facts li{flex-direction:column;gap:0;text-align:left;font-size:.8rem;padding:7px 0}
   .pair .btn{padding:12px 8px;font-size:.88rem}
   .vs{font-size:1rem}
-  .duel-pair{gap:6px}
-  .pick{min-height:200px;padding:16px 12px;border-radius:18px}
-  .pick-name{font-size:1.1rem}
-  .chip{font-size:.7rem;padding:4px 8px}
-  .or{width:34px;height:34px;font-size:.75rem}
 }
 .facts li{gap:16px;text-align:right}
 
@@ -88,11 +83,11 @@ select{width:100%;padding:13px 14px;font:400 1rem var(--body);color:var(--ink);b
 .steps span{flex:1;height:6px;border-radius:99px;background:var(--line)}
 .steps span.on{background:var(--red)}
 .duel-q{margin:18px 0 20px}
-.duel-pair{display:grid;grid-template-columns:1fr auto 1fr;gap:12px;align-items:stretch}
+.duel-pair{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:12px;align-items:stretch}
 .pick{height:100%;display:flex;flex-direction:column;justify-content:space-between;gap:16px;min-height:230px;padding:22px 18px;text-align:left;font:inherit;color:var(--ink);background:var(--paper);border:2px solid var(--line);border-radius:22px;cursor:pointer;box-shadow:0 6px 0 var(--line);transition:transform .12s, border-color .12s}
 .pick:hover, .pick:focus-visible{border-color:var(--red);transform:translateY(-3px)}
 .pick:active{transform:translateY(2px);box-shadow:0 2px 0 var(--line)}
-.pick-name{font:800 1.45rem/1.15 var(--display);letter-spacing:-.01em}
+.pick-name{font:800 1.45rem/1.15 var(--display);letter-spacing:-.01em;overflow-wrap:break-word;hyphens:auto}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
 .chip{padding:5px 10px;border-radius:99px;background:var(--sand);font-size:.78rem;font-weight:700}
 .chip-green{background:#DDF3E8;color:var(--green)}
@@ -139,3 +134,23 @@ select{width:100%;padding:13px 14px;font:400 1rem var(--body);color:var(--ink);b
 .bars .bar span{background:var(--muted);opacity:.35}
 .bars li.top .bar span{background:var(--red);opacity:1}
 a.who{color:var(--ink);text-decoration:none}
+
+/* restaurant pics. 4:3 box so the card doesnt jump when a pic gets added */
+.photo{display:block;width:100%;aspect-ratio:4 / 3;border-radius:14px;background:var(--sand) center / cover no-repeat}
+.photo-empty{display:grid;place-content:center;gap:2px;text-align:center;font-size:2rem;background:linear-gradient(135deg, var(--sand), #FBE3C2)}
+.photo-soon{font-size:.72rem;font-weight:700;color:var(--muted)}
+.winner .photo{margin-bottom:16px}
+.winner .photo-soon{color:var(--muted)}
+
+/* phone sizes for the cards. down here at the bottom so they win over the
+   normal sizes above (css: same rule later in the file = that one counts) */
+@media (max-width:600px){
+  .duel-pair{gap:6px}
+  .pick{min-height:200px;padding:12px 10px;gap:10px;border-radius:18px}
+  .pick-name{font-size:1.05rem}
+  .chip{font-size:.68rem;padding:3px 7px}
+  .or{width:32px;height:32px;font-size:.7rem}
+  .photo-empty{font-size:1.5rem}
+  .photo-soon{font-size:.62rem}
+  .winner h1{font-size:1.8rem}
+}

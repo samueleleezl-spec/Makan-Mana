@@ -4,6 +4,8 @@
 {# big winner card on top, then poll style bars (commons + runna on mobbin) #}
 <div class="lobby">
   <div class="card winner">
+    {% set place = winner %}
+    {% include "_photo.html" %}
     <p class="winner-tag">&#127942; {{ room['name'] or "the gc" }} picked</p>
     <h1>{{ winner['name'] }}</h1>
     <div class="chips">

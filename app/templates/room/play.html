@@ -14,6 +14,7 @@
   <form class="duel-pair" method="post">
     {% for place in pair %}
       <button class="pick" type="submit" name="winner_id" value="{{ place['id'] }}">
+        {% include "_photo.html" %}
         <span class="pick-name">{{ place['name'] }}</span>
         <span class="chips">
           {% if place['cuisine'] %}<span class="chip">{{ place['cuisine'] }}</span>{% endif %}

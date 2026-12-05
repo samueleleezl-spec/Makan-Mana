@@ -1,6 +1,6 @@
 import os
 
-from flask import Flask, render_template
+from flask import Flask, render_template, url_for
 
 
 def create_app():
@@ -31,6 +31,16 @@ def create_app():
 
     from . import rooms
     app.register_blueprint(rooms.bp)
+
+    @app.template_global()
+    def photo(place):
+        """the pic for a place, or None if nobody added one yet.
+        pics go in app/static/places/<id>.jpg (see the README in there).
+        template_global = every template can use photo(place)"""
+        filename = f"places/{place['id']}.jpg"
+        if os.path.exists(os.path.join(app.static_folder, filename)):
+            return url_for("static", filename=filename)
+        return None
 
     @app.cli.command("init-rooms")
     def init_rooms():
