@@ -33,6 +33,11 @@
         <li><span>{{ p['name'] }}</span>{{ p['wins'] }} wins &middot; {{ group.get(p['id'], 1000) }}</li>
       {% endfor %}
     </ul>
+    {% if is_host %}
+      <form method="post" action="{{ url_for('room.again', code=room['code']) }}">
+        <button class="btn btn-solid full" type="submit">Play again (same group)</button>
+      </form>
+    {% endif %}
     <a class="btn btn-ghost full" href="{{ url_for('room.index') }}">Back to rooms</a>
   </div>
 </div>

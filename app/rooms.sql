@@ -30,6 +30,7 @@ CREATE TABLE IF NOT EXISTS group_rating (
 CREATE TABLE IF NOT EXISTS room (
   id          INTEGER PRIMARY KEY,
   code        TEXT UNIQUE NOT NULL,
+  name        TEXT,
   host_id     INTEGER NOT NULL,
   halal_only  INTEGER NOT NULL DEFAULT 0,
   budget      TEXT,

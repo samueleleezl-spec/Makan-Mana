@@ -123,6 +123,20 @@ r = bala.get(f"/room/{code}", follow_redirects=True)
 assert f"Go eat at {deck[0]['name']}".encode() in r.data.replace(b"&#39;", b"'")
 assert b"ali" in r.data and b"bala" in r.data, "everyones own pick shows"
 
+# play again = same room, round 2, everyone not done anymore, group elo kept
+r = ali.post(f"/room/{code}/again", follow_redirects=True)
+assert b"round 2" in r.data and b"faves" in r.data
+assert query("SELECT round, status FROM room")[0][:] == (2, "waiting")
+assert not any(m["done"] for m in query("SELECT * FROM room_member"))
+ali.post(f"/room/{code}/start")
+assert query("SELECT count(*) FROM room_place WHERE round = 2")[0][0] == 8
+# group fav from round 1 is the top seed now (position 0)
+assert query("SELECT restaurant_id FROM room_place WHERE round = 2 AND position = 0")[0][0] == fav
+
+# named rooms show up in ur rooms
+ali.post("/room/new", data={"name": "the boys"})
+assert b"the boys" in ali.get("/room/").data
+
 # smart pick for us in a new room gives 2 cards
 code2 = ali.post("/room/new", data={}).headers["Location"].split("/")[-1]
 r = ali.post(f"/room/{code2}/smartpick")

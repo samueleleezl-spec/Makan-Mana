@@ -6,6 +6,9 @@
     <h1>Start a group room</h1>
     <p class="sub">u set the filters, send the code to the gc, everyone picks left or right</p>
 
+    <label for="name">Group name (optional)</label>
+    <input id="name" name="name" maxlength="40" placeholder="the boys" autocomplete="off">
+
     <label class="check"><input type="checkbox" name="halal"> Halal only</label>
 
     <label for="budget">Budget</label>
@@ -26,5 +29,20 @@
     <input id="code" name="code" required maxlength="6" placeholder="K7P2QX" autocomplete="off">
     <button class="btn btn-ghost full" type="submit">Join</button>
   </form>
+
+  {% if my_rooms %}
+    <div class="card">
+      <h1>Ur rooms</h1>
+      <p class="sub">ur saved groups, the group elo carries over every round</p>
+      <ul class="facts">
+        {% for r in my_rooms %}
+          <li>
+            <a href="{{ url_for('room.show', code=r['code']) }}">{{ r['name'] or r['code'] }}</a>
+            <span>round {{ r['round'] }} &middot; {{ r['status'] }}</span>
+          </li>
+        {% endfor %}
+      </ul>
+    </div>
+  {% endif %}
 </div>
 {% endblock %}

@@ -83,10 +83,17 @@ def add_member(room):
 @login_required
 def index():
     # same budget options as decide for me
-    prices = get_db().execute(
+    db = get_db()
+    prices = db.execute(
         "SELECT DISTINCT price FROM restaurant WHERE price IS NOT NULL ORDER BY price"
     ).fetchall()
-    return render_template("room/index.html", prices=prices)
+    # every room ur in, newest first, so u can go back to ur gc's room
+    my_rooms = db.execute(
+        "SELECT room.* FROM room JOIN room_member ON room_member.room_id = room.id"
+        " WHERE room_member.user_id = ? ORDER BY room.id DESC",
+        (g.user["id"],),
+    ).fetchall()
+    return render_template("room/index.html", prices=prices, my_rooms=my_rooms)
 
 
 @bp.route("/new", methods=("POST",))
@@ -104,9 +111,11 @@ def new():
     # the host sets the filters for the whole room
     halal_only = "halal" in request.form
     budget = request.form.get("budget") or None  # "" = any
+    # optional, like "the boys" or "fyp group". [:40] so nobody pastes an essay
+    name = request.form.get("name", "").strip()[:40] or None
     cur = db.execute(
-        "INSERT INTO room (code, host_id, halal_only, budget) VALUES (?, ?, ?, ?)",
-        (code, g.user["id"], halal_only, budget),
+        "INSERT INTO room (code, name, host_id, halal_only, budget) VALUES (?, ?, ?, ?, ?)",
+        (code, name, g.user["id"], halal_only, budget),
     )
     # host is in the room too
     db.execute(
@@ -241,7 +250,6 @@ def play(code):
             (room["id"], g.user["id"]),
         )
         db.commit()
-        flash("ur bracket is done, wait for the rest")
         return redirect(url_for("room.show", code=room["code"]))
 
     left, right, stage = duel
@@ -297,6 +305,23 @@ def finish(code):
     return redirect(url_for("room.show", code=room["code"]))
 
 
+@bp.route("/<code>/again", methods=("POST",))
+@login_required
+def again(code):
+    # same group, new round. the group elo stays so the next deck is
+    # picked from what u guys liked last time
+    room = get_room(code)
+    if room["host_id"] == g.user["id"] and room["status"] == "done":
+        db = get_db()
+        db.execute(
+            "UPDATE room SET status = 'waiting', round = round + 1 WHERE id = ?",
+            (room["id"],),
+        )
+        db.execute("UPDATE room_member SET done = 0 WHERE room_id = ?", (room["id"],))
+        db.commit()
+    return redirect(url_for("room.show", code=room["code"]))
+
+
 @bp.route("/<code>/results")
 @login_required
 def results(code):
@@ -344,6 +369,7 @@ def results(code):
         places=places,
         picks=picks,
         group=group,
+        is_host=room["host_id"] == g.user["id"],
     )
 
 
@@ -361,6 +387,13 @@ def show(code):
     ).fetchall()
     member_ids = [m["id"] for m in members]
     me_done = any(m["id"] == g.user["id"] and m["done"] for m in members)
+    # the groups top 3 by group elo, only shows up after the 1st round
+    faves = get_db().execute(
+        "SELECT restaurant.name, group_rating.rating FROM group_rating"
+        " JOIN restaurant ON restaurant.id = group_rating.restaurant_id"
+        " WHERE group_rating.room_id = ? ORDER BY group_rating.rating DESC LIMIT 3",
+        (room["id"],),
+    ).fetchall()
     return render_template(
         "room/room.html",
         room=room,
@@ -369,4 +402,5 @@ def show(code):
         is_host=room["host_id"] == g.user["id"],
         me_done=me_done,
         done_count=sum(m["done"] for m in members),
+        faves=faves,
     )

@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% block title %}Room {{ room['code'] }} &middot; Makan Mana{% endblock %}
+{% block title %}{{ room['name'] or "Room " ~ room['code'] }} &middot; Makan Mana{% endblock %}
 {% block head %}
   {# reloads the page every 10 sec so u see ppl join and finish swiping,
      no javascript needed. stops once the room is done #}
@@ -13,7 +13,8 @@
     </form>
   {% endif %}
 
-  <p class="sub">room code</p>
+  {% if room['name'] %}<p class="sub">{{ room['name'] }} &middot; round {{ room['round'] }}</p>
+  {% else %}<p class="sub">round {{ room['round'] }}</p>{% endif %}
   <h1 class="code">{{ room['code'] }}</h1>
 
   <label for="link">send this link to the gc</label>
@@ -27,6 +28,13 @@
 
   {% if room['status'] == 'swiping' %}
     <p class="progress">{{ done_count }} / {{ members|length }} done</p>
+  {% endif %}
+
+  {% if faves %}
+    <p class="sub">ur groups faves so far (group elo)</p>
+    <ul class="facts">
+      {% for f in faves %}<li>{{ f['name'] }}<span>{{ f['rating'] }}</span></li>{% endfor %}
+    </ul>
   {% endif %}
 
   <p class="sub">whos in ({{ members|length }})</p>
