@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Swipe &middot; Makan Mana{% endblock %}
+{% block content %}
+<div class="card swipe-card">
+  <p class="sub">{{ number }} / {{ total }} &middot; room {{ room['code'] }}</p>
+  <h1>{{ place['name'] }}</h1>
+  {% include "decide/_facts.html" %}
+
+  {% if place['map_link'] %}
+    <a class="btn btn-ghost full" href="{{ place['map_link'] }}" target="_blank" rel="noopener">Open in Google Maps</a>
+  {% endif %}
+
+  {# 2 buttons in 1 form. only the one u press gets sent, thats how we
+     know if its a yes or a nope #}
+  <form class="swipe-btns" method="post">
+    <input type="hidden" name="place_id" value="{{ place['id'] }}">
+    <button class="btn btn-ghost" type="submit" name="nope" value="1">&#10005; nope</button>
+    <button class="btn btn-solid" type="submit" name="yes" value="1">&#9829; yes</button>
+  </form>
+</div>
+{% endblock %}

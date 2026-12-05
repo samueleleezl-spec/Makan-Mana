@@ -8,7 +8,7 @@ from flask import (
 
 from .auth import login_required
 from .db import get_db
-from .decide import get_ratings
+from .decide import get_ratings, save_match
 from .pick import deal
 
 bp = Blueprint("room", __name__, url_prefix="/room")
@@ -126,6 +126,87 @@ def start(code):
     return redirect(url_for("room.show", code=room["code"]))
 
 
+def finish_swiping(room):
+    db = get_db()
+    # done = 1 only if it was 0, so if u somehow finish twice (double
+    # click etc) the elo doesnt get counted twice. rowcount = rows changed
+    cur = db.execute(
+        "UPDATE room_member SET done = 1 WHERE room_id = ? AND user_id = ? AND done = 0",
+        (room["id"], g.user["id"]),
+    )
+    db.commit()
+    if cur.rowcount == 0:
+        return
+
+    swipes = db.execute(
+        "SELECT restaurant_id, liked FROM swipe WHERE room_id = ? AND user_id = ?",
+        (room["id"], g.user["id"]),
+    ).fetchall()
+    yes = [s["restaurant_id"] for s in swipes if s["liked"]]
+    nope = [s["restaurant_id"] for s in swipes if not s["liked"]]
+    # every place u swiped right beats every place u swiped left = lees elo
+    # matches. 3 yes and 5 nope = 15 matches
+    for winner in yes:
+        for loser in nope:
+            save_match(winner, loser)
+
+
+@bp.route("/<code>/swipe", methods=("GET", "POST"))
+@login_required
+def swipe(code):
+    room = get_room(code)
+    db = get_db()
+    member = db.execute(
+        "SELECT * FROM room_member WHERE room_id = ? AND user_id = ?",
+        (room["id"], g.user["id"]),
+    ).fetchone()
+    if member is None or member["done"] or room["status"] != "swiping":
+        return redirect(url_for("room.show", code=room["code"]))
+
+    if request.method == "POST":
+        place_id = request.form.get("place_id", type=int)
+        liked = "yes" in request.form  # which button got pressed
+        # only places in this rooms deck count, so nobody can post random ids
+        in_deck = db.execute(
+            "SELECT 1 FROM room_place WHERE room_id = ? AND restaurant_id = ?",
+            (room["id"], place_id),
+        ).fetchone()
+        if in_deck:
+            db.execute(
+                "INSERT OR IGNORE INTO swipe (room_id, user_id, restaurant_id, liked)"
+                " VALUES (?, ?, ?, ?)",
+                (room["id"], g.user["id"], place_id, liked),
+            )
+            db.commit()
+        # back to this page with GET so refreshing doesnt swipe again
+        return redirect(url_for("room.swipe", code=room["code"]))
+
+    # next card = the first place in the deck u havent swiped yet
+    place = db.execute(
+        "SELECT restaurant.* FROM room_place"
+        " JOIN restaurant ON restaurant.id = room_place.restaurant_id"
+        " WHERE room_place.room_id = ? AND restaurant.id NOT IN"
+        " (SELECT restaurant_id FROM swipe WHERE room_id = ? AND user_id = ?)"
+        " ORDER BY room_place.position LIMIT 1",
+        (room["id"], room["id"], g.user["id"]),
+    ).fetchone()
+    if place is None:
+        finish_swiping(room)
+        flash("ur done, wait for the rest")
+        return redirect(url_for("room.show", code=room["code"]))
+
+    total = db.execute(
+        "SELECT count(*) FROM room_place WHERE room_id = ?", (room["id"],)
+    ).fetchone()[0]
+    swiped = db.execute(
+        "SELECT count(*) FROM swipe WHERE room_id = ? AND user_id = ?",
+        (room["id"], g.user["id"]),
+    ).fetchone()[0]
+    return render_template(
+        "room/swipe.html", room=room, place=place, number=swiped + 1, total=total
+    )
+
+
 @bp.route("/<code>")
 @login_required
 def show(code):
@@ -137,10 +218,12 @@ def show(code):
         (room["id"],),
     ).fetchall()
     member_ids = [m["id"] for m in members]
+    me_done = any(m["id"] == g.user["id"] and m["done"] for m in members)
     return render_template(
         "room/room.html",
         room=room,
         members=members,
         is_member=g.user["id"] in member_ids,
         is_host=room["host_id"] == g.user["id"],
+        me_done=me_done,
     )

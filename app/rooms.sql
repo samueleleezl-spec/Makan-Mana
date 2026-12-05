@@ -37,3 +37,12 @@ CREATE TABLE IF NOT EXISTS room_place (
   position       INTEGER NOT NULL,
   PRIMARY KEY (room_id, restaurant_id)
 );
+
+-- every swipe. liked 1 = swiped right (yes), 0 = left (nope)
+CREATE TABLE IF NOT EXISTS swipe (
+  room_id        INTEGER NOT NULL,
+  user_id        INTEGER NOT NULL,
+  restaurant_id  INTEGER NOT NULL,
+  liked          INTEGER NOT NULL,
+  PRIMARY KEY (room_id, user_id, restaurant_id)
+);

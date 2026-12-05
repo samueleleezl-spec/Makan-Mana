@@ -36,8 +36,12 @@
     {% else %}
       <p class="hint center">waiting for the host to start</p>
     {% endif %}
-  {% elif room['status'] == 'swiping' %}
-    <p class="hint center">deck is dealt, swiping is next</p>
+  {% elif room['status'] == 'swiping' and is_member %}
+    {% if me_done %}
+      <p class="hint center">ur done swiping, waiting for the rest</p>
+    {% else %}
+      <a class="btn btn-solid full" href="{{ url_for('room.swipe', code=room['code']) }}">Start swiping</a>
+    {% endif %}
   {% endif %}
 </div>
 {% endblock %}
