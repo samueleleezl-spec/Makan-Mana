@@ -1,24 +1,40 @@
 {% extends "base.html" %}
 {% block title %}Ur bracket &middot; Makan Mana{% endblock %}
 {% block content %}
-<div class="pair">
-  <p class="stage">{{ stage }} &middot; {{ tap }} / {{ taps }} &middot; room {{ room['code'] }}</p>
-  {% for place in pair %}
-    <div class="card">
-      <h1>{{ place['name'] }}</h1>
-      {% include "decide/_facts.html" %}
+<div class="duel">
+  <p class="stage">{{ stage }} &middot; {{ tap }} / {{ taps }}</p>
+  {# little bar on top, 1 piece per duel, filled = done #}
+  <div class="steps">
+    {% for i in range(taps) %}<span class="{{ 'on' if i < tap }}"></span>{% endfor %}
+  </div>
+  <h1 class="duel-q">which one hits rn?</h1>
 
-      {# the one u tap wins the duel and goes to the next stage #}
-      <form method="post">
-        <input type="hidden" name="winner_id" value="{{ place['id'] }}">
-        <button class="btn btn-solid full" type="submit">This one</button>
-      </form>
+  {# 1 form, 2 buttons. the whole card is the button so its easy to tap
+     on a phone. only the one u press gets sent #}
+  <form class="duel-pair" method="post">
+    {% for place in pair %}
+      <button class="pick" type="submit" name="winner_id" value="{{ place['id'] }}">
+        <span class="pick-name">{{ place['name'] }}</span>
+        <span class="chips">
+          {% if place['cuisine'] %}<span class="chip">{{ place['cuisine'] }}</span>{% endif %}
+          {% if place['price'] %}<span class="chip">{{ place['price'] }}</span>{% endif %}
+          {% if place['halal_status'] in halal_labels %}
+            <span class="chip chip-green">halal</span>
+          {% elif place['halal_status'] %}
+            <span class="chip chip-muted">{{ place['halal_status'] }}</span>
+          {% endif %}
+        </span>
+        <span class="pick-cta">tap to pick</span>
+      </button>
+      {% if not loop.last %}<span class="or">OR</span>{% endif %}
+    {% endfor %}
+  </form>
 
-      {% if place['map_link'] %}
-        <a class="btn btn-ghost full" href="{{ place['map_link'] }}" target="_blank" rel="noopener">Google Maps</a>
-      {% endif %}
-    </div>
-    {% if not loop.last %}<p class="vs">vs</p>{% endif %}
-  {% endfor %}
+  {# maps links under the cards, not inside, bc u cant put a link in a button #}
+  <p class="hint center maps">
+    {% for place in pair if place['map_link'] %}
+      <a href="{{ place['map_link'] }}" target="_blank" rel="noopener">{{ place['name'] }} on maps</a>{% if not loop.last %} &middot; {% endif %}
+    {% endfor %}
+  </p>
 </div>
 {% endblock %}
