@@ -207,10 +207,56 @@ def swipe(code):
     )
 
 
+@bp.route("/<code>/finish", methods=("POST",))
+@login_required
+def finish(code):
+    # host ends the swiping, even if someone is still going (they snooze
+    # they lose)
+    room = get_room(code)
+    if room["host_id"] == g.user["id"] and room["status"] == "swiping":
+        db = get_db()
+        db.execute("UPDATE room SET status = 'done' WHERE id = ?", (room["id"],))
+        db.commit()
+    return redirect(url_for("room.show", code=room["code"]))
+
+
+@bp.route("/<code>/results")
+@login_required
+def results(code):
+    room = get_room(code)
+    if room["status"] != "done":
+        return redirect(url_for("room.show", code=room["code"]))
+
+    # every place in the deck + how many ppl swiped yes on it. LEFT JOIN so
+    # places nobody swiped still show up, COALESCE turns their empty sum into 0
+    places = get_db().execute(
+        "SELECT restaurant.*, COALESCE(SUM(swipe.liked), 0) AS yes"
+        " FROM room_place"
+        " JOIN restaurant ON restaurant.id = room_place.restaurant_id"
+        " LEFT JOIN swipe ON swipe.room_id = room_place.room_id"
+        "  AND swipe.restaurant_id = room_place.restaurant_id"
+        " WHERE room_place.room_id = ? GROUP BY restaurant.id",
+        (room["id"],),
+    ).fetchall()
+
+    # most yes wins. tie = higher elo wins (missing elo = 1000)
+    ratings = get_ratings()
+    places = sorted(
+        places,
+        key=lambda p: (p["yes"], ratings.get(p["id"], 1000)),
+        reverse=True,
+    )
+    return render_template(
+        "room/results.html", room=room, winner=places[0], others=places[1:], ratings=ratings
+    )
+
+
 @bp.route("/<code>")
 @login_required
 def show(code):
     room = get_room(code)
+    if room["status"] == "done":
+        return redirect(url_for("room.results", code=room["code"]))
     members = get_db().execute(
         "SELECT user.id, user.display_name, room_member.done FROM room_member"
         " JOIN user ON user.id = room_member.user_id"

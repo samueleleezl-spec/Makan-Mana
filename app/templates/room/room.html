@@ -54,6 +54,14 @@
     {% else %}
       <a class="btn btn-solid full" href="{{ url_for('room.swipe', code=room['code']) }}">Start swiping</a>
     {% endif %}
+    {% if is_host %}
+      <form method="post" action="{{ url_for('room.finish', code=room['code']) }}">
+        <button class="btn {{ 'btn-solid' if done_count == members|length else 'btn-ghost' }} full" type="submit">Show results</button>
+      </form>
+      {% if done_count < members|length %}
+        <p class="hint center">not everyone is done, pressing this ends it for them</p>
+      {% endif %}
+    {% endif %}
   {% endif %}
 </div>
 {% endblock %}
