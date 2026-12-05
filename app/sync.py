@@ -10,7 +10,7 @@ from .db import get_db
 
 bp = Blueprint("sync", __name__)
 
-# OpenStreetMap is free and have no API key.
+# OpenStreetMap is free and have no API key (OSM).
 OSM_URL = "https://overpass-api.de/api/interpreter"
 
 # "every restaurant, cafe and fast food place with a name, within 2.5km of MMU Cyberjaya"
