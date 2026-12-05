@@ -9,3 +9,22 @@ CREATE TABLE IF NOT EXISTS restaurant_rating (
   restaurant_id  INTEGER PRIMARY KEY,
   rating         INTEGER NOT NULL DEFAULT 1000
 );
+
+-- group decide rooms. status goes waiting -> swiping -> done
+CREATE TABLE IF NOT EXISTS room (
+  id          INTEGER PRIMARY KEY,
+  code        TEXT UNIQUE NOT NULL,
+  host_id     INTEGER NOT NULL,
+  halal_only  INTEGER NOT NULL DEFAULT 0,
+  budget      TEXT,
+  status      TEXT NOT NULL DEFAULT 'waiting',
+  created_at  TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
+-- whos in which room. done = finished swiping the deck
+CREATE TABLE IF NOT EXISTS room_member (
+  room_id  INTEGER NOT NULL,
+  user_id  INTEGER NOT NULL,
+  done     INTEGER NOT NULL DEFAULT 0,
+  PRIMARY KEY (room_id, user_id)
+);

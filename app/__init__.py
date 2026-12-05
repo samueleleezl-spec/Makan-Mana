@@ -29,6 +29,9 @@ def create_app():
     from . import decide
     app.register_blueprint(decide.bp)
 
+    from . import rooms
+    app.register_blueprint(rooms.bp)
+
     @app.cli.command("init-rooms")
     def init_rooms():
         """makes my tables (ratings + rooms). doesnt touch users or

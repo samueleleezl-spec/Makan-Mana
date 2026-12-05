@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}Room {{ room['code'] }} &middot; Makan Mana{% endblock %}
+{% block content %}
+<div class="card">
+  {% if not is_member %}
+    <form method="post" action="{{ url_for('room.join', code=room['code']) }}">
+      <button class="btn btn-solid full" type="submit">Join this room</button>
+    </form>
+  {% endif %}
+
+  <p class="sub">room code</p>
+  <h1 class="code">{{ room['code'] }}</h1>
+
+  <label for="link">send this link to the gc</label>
+  {# readonly so u can tap it and copy, but not change it #}
+  <input id="link" type="text" readonly value="{{ url_for('room.show', code=room['code'], _external=True) }}">
+
+  <ul class="facts">
+    <li><span>halal only</span>{{ "yes" if room['halal_only'] else "no" }}</li>
+    <li><span>budget</span>{{ room['budget'] or "any" }}</li>
+  </ul>
+
+  <p class="sub">whos in ({{ members|length }})</p>
+  <ul class="facts">
+    {% for m in members %}
+      <li>{{ m['display_name'] }}{% if m['id'] == room['host_id'] %}<span>host</span>{% endif %}</li>
+    {% endfor %}
+  </ul>
+</div>
+{% endblock %}
