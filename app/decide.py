@@ -1,40 +1,13 @@
 from flask import (
-    Blueprint, flash, redirect, render_template, request, session, url_for
+    Blueprint, flash, g, redirect, render_template, request, session, url_for
 )
 
 from .auth import login_required
 from .db import get_db
-from .elo import STARTING_RATING, play_match
 from .pick import smart_pick
+from .ratings import get_ratings, save_match
 
 bp = Blueprint("decide", __name__, url_prefix="/decide")
-
-
-def get_ratings():
-    # every places elo as {id: rating}. places nobody rated yet arent in
-    # the table, smart pick counts them as 1000
-    rows = get_db().execute("SELECT restaurant_id, rating FROM restaurant_rating")
-    return {row["restaurant_id"]: row["rating"] for row in rows}
-
-
-def save_match(winner_id, loser_id):
-    # winner beat loser = one of lees elo matches. both new ratings get
-    # saved, INSERT OR REPLACE makes the row if its their first match
-    ratings = get_ratings()
-    new_winner, new_loser = play_match(
-        ratings.get(winner_id, STARTING_RATING),
-        ratings.get(loser_id, STARTING_RATING),
-    )
-    db = get_db()
-    db.execute(
-        "INSERT OR REPLACE INTO restaurant_rating (restaurant_id, rating) VALUES (?, ?)",
-        (winner_id, new_winner),
-    )
-    db.execute(
-        "INSERT OR REPLACE INTO restaurant_rating (restaurant_id, rating) VALUES (?, ?)",
-        (loser_id, new_loser),
-    )
-    db.commit()
 
 
 @bp.route("/")
@@ -105,6 +78,6 @@ def choose():
         "SELECT id FROM restaurant WHERE id = ?", (other_id,)
     ).fetchone()
     if other is not None and other_id != place_id:
-        save_match(place_id, other_id)
+        save_match(place_id, other_id, user_id=g.user["id"])
 
     return render_template("decide/done.html", place=place)

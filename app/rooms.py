@@ -8,7 +8,7 @@ from flask import (
 
 from .auth import login_required
 from .db import get_db
-from .decide import get_ratings, save_match
+from .ratings import get_ratings, save_match
 from .pick import deal, smart_pick
 
 bp = Blueprint("room", __name__, url_prefix="/room")
