@@ -114,6 +114,23 @@ with app.app_context():
 with c.session_transaction() as s:
     s["recent"] = [6, 5, 4, 3, 2]  # put it back for the checks below
 
+# decide for me uses MY elo. everyone loves 9 but i hate it, so mine wins.
+# 10 i never rated so it falls back to everyones score
+with app.app_context():
+    db = get_db()
+    user_id = db.execute("SELECT id FROM user WHERE email = 'zarif@test.com'").fetchone()["id"]
+    db.execute("INSERT INTO restaurant_rating VALUES (9, 1300), (10, 1100)")
+    db.execute("INSERT INTO personal_rating VALUES (?, 9, 800)", (user_id,))
+    db.commit()
+from app import decide
+seen = {}
+real_smart_pick = decide.smart_pick
+decide.smart_pick = lambda *args: seen.update(args[-1]) or real_smart_pick(*args)
+c.post("/decide/pick", data={"budget": ""})
+decide.smart_pick = real_smart_pick
+assert seen[9] == 800, "my rating should beat everyones"
+assert seen[10] == 1100, "never rated = use everyones"
+
 # junk place id doesnt crash and doesnt get saved
 r = c.post("/decide/choose", data={"place_id": "lol"}, follow_redirects=True)
 assert b"couldnt find that place" in r.data

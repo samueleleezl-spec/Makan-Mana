@@ -1,6 +1,6 @@
 """saving lees elo in the db. 3 kinds of rating for every place:
-  - everyone  (restaurant_rating) = the whole campus, decide for me uses it
-  - personal  (personal_rating)   = just what u like
+  - everyone  (restaurant_rating) = the whole campus
+  - personal  (personal_rating)   = just what u like, decide for me uses it
   - group     (group_rating)      = what ur room / gc likes
 every time someone picks a place over another one, all of them update"""
 from .db import get_db
