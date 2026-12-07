@@ -602,6 +602,16 @@ h4 {
     color: var(--muted);
 }
 
+.open-now {
+    color: #0E6A47;
+    font-weight: 700;
+}
+
+.closed-now {
+    color: #B3261E;
+    font-weight: 700;
+}
+
 /* margin-top auto pushes the button to the bottom of the card */
 .spot .btn {
     align-self: flex-start;

@@ -18,6 +18,8 @@ mail_dir = tempfile.mkdtemp()  # fake emails go here instead of logs/mail
 app = create_app()
 app.config["DATABASE"] = db_path
 app.config["MAIL_DIR"] = mail_dir
+# never send real emails from the test, even if ur config has the gmail stuff
+app.config["MAIL_USERNAME"] = None
 app.config["TESTING"] = True
 with app.app_context():
     init_db()

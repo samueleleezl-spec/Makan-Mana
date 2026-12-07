@@ -16,6 +16,9 @@
   <a class="logo" href="{{ url_for('home') }}"><span class="logo-mark">&#127836;</span>Makan Mana</a>
   <div class="auth{% if g.user %} auth-in{% endif %}">
     {% if g.user %}
+      {% if g.user['is_admin'] %}
+        <a class="btn btn-ghost btn-sm" href="{{ url_for('sync.sync') }}">Sync</a>
+      {% endif %}
       <a class="btn btn-ghost btn-sm" href="{{ url_for('decide.form') }}">Decide for me</a>
       <a class="btn btn-ghost btn-sm" href="{{ url_for('room.index') }}">Group room</a>
       <a class="btn btn-ghost btn-sm" href="{{ url_for('auth.me') }}">{{ g.user['display_name'] }}</a>
