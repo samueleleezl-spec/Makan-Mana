@@ -11,5 +11,10 @@
             <button type="submit" name="restaurant_a" value="{{ a }}">{{ a }}</button>
             <button type="submit" name="restaurant_b" value="{{ b }}">{{ b }}</button>
         </form>
+
+        {% if last_winner %}
+            <p>{{ last_winner }}: {{ winner_before }} → {{ winner_after }} (+{{ gain }})</p>
+            <p>{{ last_loser }}: {{ loser_before }} → {{ loser_after }} ({{ loss }})</p>
+        {% endif %}
     </body>
 </html>

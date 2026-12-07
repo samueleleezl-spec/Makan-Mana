@@ -57,3 +57,7 @@ def get_personal_rankings(user):
     user_ratings = personal_ratings.get(user, {})
     return sorted(user_ratings.items(), key=lambda pair: pair[1], reverse=True)
 
+
+def difference_in_rating(after, before):
+    return after - before
+

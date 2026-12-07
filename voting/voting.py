@@ -1,7 +1,7 @@
 import os
 from flask import Flask, render_template, request, session, redirect
 import db
-from EloEngine import get_global_rating, record_vote
+from EloEngine import get_global_rating, record_vote, difference_in_rating
 
 app = Flask(__name__, template_folder=".")
 app.config["SECRET_KEY"] = "jupiter2011"
@@ -28,6 +28,14 @@ def display():
         b=b,
         rating_a=get_global_rating(a),
         rating_b=get_global_rating(b),
+        last_winner=session.get("last_winner"),
+        gain=session.get("gain"),
+        last_loser=session.get("last_loser"),
+        loss=session.get("loss"),
+        winner_before=session.get("winner_before"),
+        winner_after=session.get("winner_after"),
+        loser_before=session.get("loser_before"),
+        loser_after=session.get("loser_after"),
     )
 
 
@@ -41,9 +49,24 @@ def vote():
     else:
         winner, loser = b, a
 
+    before = get_global_rating(winner)
+    loser_before = get_global_rating(loser)
     record_vote("Ali", winner, loser)
+    after = get_global_rating(winner)
+    loser_after = get_global_rating(loser)
+
+    session["last_winner"] = winner
+    session["gain"] = difference_in_rating(after, before)
+    session["last_loser"] = loser
+    session["loss"] = difference_in_rating(loser_after, loser_before)
+    session["winner_before"] = before
+    session["winner_after"] = after
+    session["loser_before"] = loser_before
+    session["loser_after"] = loser_after
+    
     new_pair()
     return redirect("/")
+
 
 if __name__ == "__main__":
     app.run(debug=True)
