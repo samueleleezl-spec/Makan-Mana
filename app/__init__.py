@@ -1,7 +1,7 @@
 import os
 from datetime import datetime, timedelta, timezone
 
-from flask import Flask, render_template
+from flask import Flask, render_template, url_for
 
 # Malaysia is 8 hours ahead of UTC
 MALAYSIA_TIME = timezone(timedelta(hours=8))
@@ -50,6 +50,23 @@ def create_app():
 
     from . import decide
     app.register_blueprint(decide.bp)
+
+    from . import rooms
+    app.register_blueprint(rooms.bp)
+
+    # soons halal labels that count as halal, every template can use it
+    from .pick import HALAL_LABELS
+    app.jinja_env.globals["halal_labels"] = HALAL_LABELS
+
+    @app.template_global()
+    def photo(place):
+        """the pic for a place, or None if nobody added one yet.
+        pics go in app/static/places/<id>.jpg (see the README in there).
+        template_global = every template can use photo(place)"""
+        filename = f"places/{place['id']}.jpg"
+        if os.path.exists(os.path.join(app.static_folder, filename)):
+            return url_for("static", filename=filename)
+        return None
 
     @app.cli.command("init-rooms")
     def init_rooms():

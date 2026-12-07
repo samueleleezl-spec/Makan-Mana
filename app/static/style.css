@@ -73,3 +73,108 @@ select{width:100%;padding:13px 14px;font:400 1rem var(--body);color:var(--ink);b
   .vs{font-size:1rem}
 }
 .facts li{gap:16px;text-align:right}
+
+/* bracket page. looked at beli + nba "which do u prefer" screens on mobbin:
+   whole card is the button, short chips instead of a long list, OR in the
+   middle so its obvious u pick one */
+.duel{width:100%;max-width:720px;text-align:center}
+.stage{font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;font-size:.8rem}
+.steps{display:flex;gap:4px;margin:10px auto 0;max-width:320px}
+.steps span{flex:1;height:6px;border-radius:99px;background:var(--line)}
+.steps span.on{background:var(--red)}
+.duel-q{margin:18px 0 20px}
+.duel-pair{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:12px;align-items:stretch}
+.pick{height:100%;display:flex;flex-direction:column;justify-content:space-between;gap:16px;min-height:230px;padding:22px 18px;text-align:left;font:inherit;color:var(--ink);background:var(--paper);border:2px solid var(--line);border-radius:22px;cursor:pointer;box-shadow:0 6px 0 var(--line);transition:transform .12s, border-color .12s}
+.pick:hover, .pick:focus-visible{border-color:var(--red);transform:translateY(-3px)}
+.pick:active{transform:translateY(2px);box-shadow:0 2px 0 var(--line)}
+.pick-name{font:800 1.45rem/1.15 var(--display);letter-spacing:-.01em;overflow-wrap:break-word;hyphens:auto}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{padding:5px 10px;border-radius:99px;background:var(--sand);font-size:.78rem;font-weight:700}
+.chip-green{background:#DDF3E8;color:var(--green)}
+.chip-muted{color:var(--muted);font-weight:500}
+.pick-cta{font-weight:700;color:var(--red);font-size:.9rem}
+.or{align-self:center;display:grid;place-items:center;width:46px;height:46px;border-radius:50%;background:var(--ink);color:#fff;font:800 .9rem var(--display)}
+.maps{margin-top:18px}
+
+/* room lobby. big code like quizlet, ppl list like a playstation party */
+.lobby{width:100%;max-width:440px;display:grid;gap:14px}
+.code-box{display:grid;gap:2px;margin-top:16px;padding:18px;border:2px dashed var(--line);border-radius:16px;background:var(--sand);text-align:center}
+.code-box .sub{margin:0}
+.code{font:800 2.6rem/1.1 var(--display);letter-spacing:.14em}
+.filters{margin-top:16px}
+.people{margin-top:8px}
+.people li{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
+.avatar{display:grid;place-items:center;flex:none;width:38px;height:38px;border-radius:50%;font-weight:800;color:#fff;background:var(--red)}
+.a1{background:var(--green)} .a2{background:var(--yellow);color:var(--ink)} .a3{background:var(--ink)}
+.who{flex:1;display:flex;align-items:center;gap:8px;font-weight:700}
+.pill{padding:3px 9px;border-radius:99px;font-size:.72rem;font-weight:700;background:var(--sand);color:var(--muted)}
+.pill-done{background:#DDF3E8;color:var(--green)}
+.pill-wait{background:#FFF1C7;color:#8A6400}
+.bar{height:10px;border-radius:99px;background:var(--line);overflow:hidden}
+.bar span{display:block;height:100%;border-radius:99px;background:var(--green)}
+.bar-label{margin:6px 0 10px;font-weight:700;font-size:.9rem}
+.empty{padding:14px 0 4px;text-align:center;color:var(--muted)}
+.faves{margin:6px 0 0 18px}
+.faves li{display:flex;justify-content:space-between;padding:6px 0;font-weight:700}
+.faves span{flex:none;margin-left:10px;color:var(--muted);font-weight:500;font-size:.85rem}
+
+/* results. red winner card on top, then poll bars like commons/runna */
+.winner{background:var(--red);border-color:var(--red);color:#fff}
+.winner h1{font-size:2.3rem;margin:6px 0 14px}
+.winner-tag{font-weight:700;opacity:.9}
+.winner .chip{background:rgba(255,255,255,.18);color:#fff}
+.winner .chip-green{background:#fff;color:var(--green)}
+.winner-sub{margin-top:14px;opacity:.9;font-size:.92rem}
+.btn-yellow{background:var(--yellow);color:var(--ink);box-shadow:0 4px 0 #C99A1B}
+.pick-of{font-weight:700;text-align:right;font-size:.88rem}
+.bars{margin-top:10px}
+.bars li{padding:8px 0}
+.bars-top{display:flex;justify-content:space-between;gap:10px;margin-bottom:6px;font-size:.9rem;font-weight:700}
+.bars-top span:last-child{flex:none;color:var(--muted);font-weight:500}
+.bars .bar span{background:var(--muted);opacity:.35}
+.bars li.top .bar span{background:var(--red);opacity:1}
+a.who{color:var(--ink);text-decoration:none}
+
+/* restaurant pics. 4:3 box so the card doesnt jump when a pic gets added */
+.photo{display:block;width:100%;aspect-ratio:4 / 3;border-radius:14px;background:var(--sand) center / cover no-repeat}
+.photo-empty{display:grid;place-content:center;gap:2px;text-align:center;font-size:2rem;background:linear-gradient(135deg, var(--sand), #FBE3C2)}
+.photo-soon{font-size:.72rem;font-weight:700;color:var(--muted)}
+.winner .photo{margin-bottom:16px}
+.winner .photo-soon{color:var(--muted)}
+
+/* decide for me uses the same cards, but 1 form per card */
+.pick-form{display:flex}
+.pick-form .pick{flex:1}
+.duel-pair.solo{grid-template-columns:minmax(0,1fr);max-width:340px;margin:0 auto}
+.duel-actions{max-width:420px;margin:6px auto 0;text-align:center}
+.btn-link{display:inline-block;margin-top:14px;color:var(--muted);font-weight:700;font-size:.9rem}
+button.btn-link{display:block;margin:16px auto 0;padding:0;border:0;background:none;font-family:inherit;text-decoration:underline;cursor:pointer}
+.btn-link.danger{color:var(--red-dark)}
+.winner .chips{margin-top:4px}
+
+/* phone sizes for the cards. down here at the bottom so they win over the
+   normal sizes above (css: same rule later in the file = that one counts) */
+@media (max-width:600px){
+  .duel-pair{gap:6px}
+  .pick{min-height:200px;padding:12px 10px;gap:10px;border-radius:18px}
+  .pick-name{font-size:1.05rem}
+  .chip{font-size:.68rem;padding:3px 7px}
+  .or{width:32px;height:32px;font-size:.7rem}
+  .photo-empty{font-size:1.5rem}
+  .photo-soon{font-size:.62rem}
+  .winner h1{font-size:1.8rem}
+}
+
+/* phone menu. hidden on big screens, on phones it replaces the 4 buttons */
+.menu{display:none;position:relative}
+.menu summary{list-style:none}
+.menu summary::-webkit-details-marker{display:none}
+.menu-links{position:absolute;right:0;top:calc(100% + 8px);z-index:10;display:grid;min-width:190px;padding:8px;background:var(--paper);border:1px solid var(--line);border-radius:16px;box-shadow:0 10px 30px rgba(0,0,0,.12)}
+.menu-links a{padding:12px 14px;border-radius:10px;color:var(--ink);font-weight:700;text-decoration:none}
+.menu-links a:hover{background:var(--sand)}
+.menu-links .menu-out{color:var(--red)}
+@media (max-width:600px){
+  .auth-in{display:none}
+  .menu{display:block}
+  .logo{font-size:1.2rem}
+}
