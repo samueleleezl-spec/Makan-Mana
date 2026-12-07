@@ -15,18 +15,10 @@ import random
 
 from .elo import STARTING_RATING, expected_score
 
-# soons halal labels that count when u tick "halal only".
-# "Not confirmed", "Non-halal" and "has a surau" (says nothing about the
-# food) are left out on purpose. if soon renames a label this has to change
-# too, asked him to switch to fixed values
-HALAL_LABELS = {
-    "Halal-certified",
-    "Halal ingredients, pork-free",
-    "Muslim-owned",
-    "Muslim-run",
-    "Muslim-run (Indian Muslim)",
-    "Muslim-friendly (no pork or alcohol)",
-}
+# soons halal labels that count when u tick "halal only". he uses fixed
+# values now: "Halal", "Muslim-friendly" or "Non-halal". same as the green
+# halal tag on his home page
+HALAL_LABELS = {"Halal", "Muslim-friendly"}
 
 
 def count_tickets(place, recent_ids, ratings):

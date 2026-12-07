@@ -14,9 +14,9 @@ from app.pick import smart_pick
 # --- part 1: smart_pick on its own, with made up places ---
 # plain dicts work bc smart_pick only does place["id"] etc, same as db rows
 places = [
-    {"id": 1, "halal_status": "Halal-certified", "price": "RM1–20"},
-    {"id": 2, "halal_status": "Muslim-owned", "price": "RM1–20"},
-    {"id": 3, "halal_status": "Halal-certified", "price": "RM20–40"},
+    {"id": 1, "halal_status": "Halal", "price": "RM1–20"},
+    {"id": 2, "halal_status": "Muslim-friendly", "price": "RM1–20"},
+    {"id": 3, "halal_status": "Halal", "price": "RM20–40"},
     {"id": 4, "halal_status": "Non-halal", "price": "RM1–20"},
     {"id": 5, "halal_status": "Not confirmed", "price": "RM20–40"},
 ]
