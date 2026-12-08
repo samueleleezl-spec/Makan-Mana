@@ -1,11 +1,11 @@
 import os
 from flask import Flask, render_template, request, session, redirect
-import db
+from Db import db
 from EloEngine import get_global_rating, record_vote, difference_in_rating
 
 app = Flask(__name__, template_folder=".")
 app.config["SECRET_KEY"] = "jupiter2011"
-app.config["DATABASE"] = os.path.join(app.root_path, "makanmana.sqlite")
+app.config["DATABASE"] = os.path.join(app.root_path, "Db", "makanmana.sqlite")
 db.init_app(app)    
 
 
@@ -49,18 +49,18 @@ def vote():
     else:
         winner, loser = b, a
 
-    before = get_global_rating(winner)
+    winner_before = get_global_rating(winner)
     loser_before = get_global_rating(loser)
     record_vote("Ali", winner, loser)
-    after = get_global_rating(winner)
+    winner_after = get_global_rating(winner)
     loser_after = get_global_rating(loser)
 
     session["last_winner"] = winner
-    session["gain"] = difference_in_rating(after, before)
+    session["gain"] = difference_in_rating(winner_after, winner_before)
     session["last_loser"] = loser
     session["loss"] = difference_in_rating(loser_after, loser_before)
-    session["winner_before"] = before
-    session["winner_after"] = after
+    session["winner_before"] = winner_before
+    session["winner_after"] = winner_after
     session["loser_before"] = loser_before
     session["loser_after"] = loser_after
     

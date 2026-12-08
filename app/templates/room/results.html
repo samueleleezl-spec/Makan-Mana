@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% block title %}Results &middot; Makan Mana{% endblock %}
+{% block content %}
+{# big winner card on top, then poll style bars (commons + runna on mobbin) #}
+<div class="lobby">
+  <div class="card winner">
+    {% set place = winner %}
+    {% include "_photo.html" %}
+    <p class="winner-tag">&#127942; {{ room['name'] or "the gc" }} picked</p>
+    <h1>{{ winner['name'] }}</h1>
+    {% include "_chips.html" %}
+    {% if winner['wins'] == 0 %}
+      <p class="winner-sub">nobody finished a bracket lol, so the groups best rated one wins</p>
+    {% else %}
+      <p class="winner-sub">{{ winner['wins'] }} duel wins{% if winner['opening_hours'] %} &middot; open {{ winner['opening_hours'] }}{% endif %}</p>
+    {% endif %}
+    {% if winner['map_link'] %}
+      <a class="btn btn-yellow full" href="{{ winner['map_link'] }}" target="_blank" rel="noopener">Take me there</a>
+    {% endif %}
+  </div>
+
+  {% if picks %}
+    <div class="card">
+      <p class="sub">everyones own pick (who won their final)</p>
+      <ul class="people">
+        {% for p in picks %}
+          <li>
+            <span class="avatar a{{ loop.index0 % 4 }}">{{ p['display_name'][0]|upper }}</span>
+            <span class="who">{{ p['display_name'] }}</span>
+            <span class="pick-of">{{ p['name'] }}</span>
+          </li>
+        {% endfor %}
+      </ul>
+    </div>
+  {% endif %}
+
+  <div class="card">
+    <p class="sub">how the bracket went (tie = higher group elo)</p>
+    <ul class="bars">
+      {% for p in places %}
+        <li class="{{ 'top' if loop.first }}">
+          <div class="bars-top">
+            <span>{{ p['name'] }}</span>
+            <span>{{ p['wins'] }} {{ "win" if p['wins'] == 1 else "wins" }}</span>
+          </div>
+          {# bar width = wins compared to the winner, so the winner is always full #}
+          <div class="bar"><span style="width: {{ (p['wins'] * 100 / max_wins)|round if max_wins else 0 }}%"></span></div>
+        </li>
+      {% endfor %}
+    </ul>
+
+    {% if is_host %}
+      <form method="post" action="{{ url_for('room.again', code=room['code']) }}">
+        <button class="btn btn-solid full" type="submit">Play again (same group)</button>
+      </form>
+    {% endif %}
+    <a class="btn btn-ghost full" href="{{ url_for('room.index') }}">Back to rooms</a>
+    {% if is_member %}
+      <form method="post" action="{{ url_for('room.leave', code=room['code']) }}">
+        <button class="btn-link danger" type="submit">leave this room</button>
+      </form>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}
