@@ -1,8 +1,0 @@
-{# the pic on top of a card. no pic yet = a placeholder so the space is
-   already there, just drop the jpg in static/places and it shows up #}
-{% set pic = photo(place) %}
-{% if pic %}
-  <span class="photo" style="background-image: url('{{ pic }}')"></span>
-{% else %}
-  <span class="photo photo-empty"><span>&#127836;</span><span class="photo-soon">pic coming soon</span></span>
-{% endif %}
