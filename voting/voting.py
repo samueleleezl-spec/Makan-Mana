@@ -2,9 +2,10 @@ import os
 from flask import Flask, render_template, request, session, redirect
 from Db import db
 from EloEngine import get_global_rating, record_vote, difference_in_rating
+from kieys import SECRET_KEY
 
 app = Flask(__name__, template_folder=".")
-app.config["SECRET_KEY"] = "jupiter2011"
+app.config["SECRET_KEY"] = SECRET_KEY
 app.config["DATABASE"] = os.path.join(app.root_path, "Db", "makanmana.sqlite")
 db.init_app(app)    
 
