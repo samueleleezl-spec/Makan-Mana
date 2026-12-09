@@ -1,0 +1,31 @@
+<!-- ermm so this is the sidebar, every dashboard page include this file so dont need copy paste it everywhere.
+     the page tell us which one to make red by setting "page" before include it -->
+
+<!-- this checkbox is hidden, its the thing that remember if the menu open or not (phone only) -->
+<input type="checkbox" id="menu-toggle" class="menu-check">
+
+<!-- top bar only show on phone. &#9776; is the ☰ symbol lol -->
+<div class="topbar">
+  <label for="menu-toggle" class="menu-btn">&#9776;</label>
+  <a class="logo" href="{{ url_for('dashboard') }}"><span class="logo-mark">🍜</span>Makan Mana</a>
+</div>
+
+<aside class="sidebar">
+  <a class="logo side-logo" href="{{ url_for('dashboard') }}"><span class="logo-mark">🍜</span>Makan Mana</a>
+
+  <!-- everything here stay inside the dashboard, NOTHING go back to landing page -->
+  <nav class="side-links">
+    <a {% if page == 'dashboard' %}class="active"{% endif %} href="{{ url_for('dashboard') }}">🏠 Dashboard</a>
+    <a href="{{ url_for('decide.form') }}">🎲 Decide</a>
+    <!-- rooms not done yet so no link first -->
+    <span class="soon">👥 Rooms <small>soon</small></span>
+    <a {% if page == 'rankings' %}class="active"{% endif %} href="{{ url_for('rankings') }}">🏆 Rankings</a>
+    <a href="{{ url_for('auth.me') }}">👤 Profile</a>
+    <!-- only admin can see this one. normal ppl wont even see the button -->
+    {% if g.user['is_admin'] %}
+      <a href="{{ url_for('sync.sync') }}">🔄 Sync</a>
+    {% endif %}
+  </nav>
+
+  <a class="btn btn-ghost side-logout" href="{{ url_for('auth.logout') }}">Log out</a>
+</aside>

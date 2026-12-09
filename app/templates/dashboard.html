@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dashboard · Makan Mana</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<!-- landing.css first so we get the same colours n buttons as the landing page -->
+<link rel="stylesheet" href="{{ url_for('static', filename='landing.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='dashboard.css') }}">
+</head>
+<body>
+
+<div class="dash">
+
+  <!-- SIDEBAR. page = 'dashboard' so the Dashboard link turn red -->
+  {% set page = 'dashboard' %}
+  {% include "_sidebar.html" %}
+
+  <!-- MAIN PART -->
+  <main class="dash-main">
+    <h1>Hi {{ g.user['display_name'] }}, hungry?</h1>
+    <p class="dash-sub">{{ open_now|length }} places open right now</p>
+
+    <div class="dash-cards">
+      <div class="dash-card">
+        <h2>Decide for me</h2>
+        <p>Can't decide? We give u some places, u pick one.</p>
+        <a class="btn btn-solid" href="{{ url_for('decide.form') }}">Start</a>
+      </div>
+
+      <div class="dash-card">
+        <h2>Group room</h2>
+        <p>Vote with ur friends where to eat.</p>
+        <span class="btn btn-line">Coming soon</span>
+      </div>
+    </div>
+
+    <div class="dash-cards">
+      <div class="dash-card">
+        <h2>Open right now</h2>
+        <ul class="dash-list">
+          <!-- only show first 5 so the box dont become super long -->
+          {% for r in open_now[:5] %}
+            <li><span>{{ r['name'] }}</span><span class="open-now">🟢 Open</span></li>
+          {% else %}
+            <li>Everything closed now 😭</li>
+          {% endfor %}
+        </ul>
+      </div>
+
+      <div class="dash-card">
+        <h2>Top rated</h2>
+        <ol class="dash-list">
+          {% for r in top_rated %}
+            <li><span>{{ loop.index }}. {{ r['name'] }}</span><span class="score">{{ r['rating']|round|int }}</span></li>
+          {% else %}
+            <li>No votes yet, go use Decide first</li>
+          {% endfor %}
+        </ol>
+      </div>
+    </div>
+  </main>
+
+</div>
+
+</body>
+</html>

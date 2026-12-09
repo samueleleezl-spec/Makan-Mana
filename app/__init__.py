@@ -66,4 +66,42 @@ def create_app():
         ).fetchall()
         return render_template("home.html", restaurants=restaurants, is_open=is_open)
 
+    from .auth import login_required
+
+    @app.route("/dashboard")
+    @login_required
+    def dashboard():
+        # ok so this is the page u land on after login
+        restaurants = db.get_db().execute(
+            "SELECT * FROM restaurant ORDER BY name"
+        ).fetchall()
+
+        # go thru every place n keep the ones that r open right now
+        open_now = []
+        for r in restaurants:
+            if is_open(r["open_time"], r["close_time"]) == True:
+                open_now.append(r)
+
+        # top 5 highest elo, the places nobody vote yet wont show up here
+        top_rated = db.get_db().execute(
+            "SELECT restaurant.name, restaurant_rating.rating"
+            " FROM restaurant_rating"
+            " JOIN restaurant ON restaurant.id = restaurant_rating.restaurant_id"
+            " ORDER BY restaurant_rating.rating DESC LIMIT 5"
+        ).fetchall()
+
+        return render_template("dashboard.html", open_now=open_now, top_rated=top_rated)
+
+    @app.route("/rankings")
+    @login_required
+    def rankings():
+        # same like top rated in dashboard but show every place that got votes, not just 5
+        places = db.get_db().execute(
+            "SELECT restaurant.name, restaurant.cuisine, restaurant_rating.rating"
+            " FROM restaurant_rating"
+            " JOIN restaurant ON restaurant.id = restaurant_rating.restaurant_id"
+            " ORDER BY restaurant_rating.rating DESC"
+        ).fetchall()
+        return render_template("rankings.html", places=places)
+
     return app

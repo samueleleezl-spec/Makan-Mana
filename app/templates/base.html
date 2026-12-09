@@ -12,13 +12,17 @@
 <body>
 
 <header class="nav">
-  <a class="logo" href="{{ url_for('home') }}"><span class="logo-mark">&#127836;</span>Makan Mana</a>
+  <!-- logged in = logo bring u back to dashboard, not logged in = landing page -->
+  {% if g.user %}
+    <a class="logo" href="{{ url_for('dashboard') }}"><span class="logo-mark">&#127836;</span>Makan Mana</a>
+  {% else %}
+    <a class="logo" href="{{ url_for('home') }}"><span class="logo-mark">&#127836;</span>Makan Mana</a>
+  {% endif %}
   <div class="auth">
     {% if g.user %}
-      {% if g.user['is_admin'] %}
-        <a class="btn btn-ghost btn-sm" href="{{ url_for('sync.sync') }}">Sync</a>
-      {% endif %}
-      <a class="btn btn-ghost btn-sm" href="{{ url_for('decide.form') }}">Decide for me</a>
+      <!-- sync button not here anymore, its in the dashboard sidebar now (admin only) -->
+      <!-- decide already got in the dashboard sidebar, so this one is for going back to dashboard -->
+      <a class="btn btn-ghost btn-sm" href="{{ url_for('dashboard') }}">Dashboard</a>
       <a class="btn btn-ghost btn-sm" href="{{ url_for('auth.me') }}">{{ g.user['display_name'] }}</a>
       <a class="btn btn-solid btn-sm" href="{{ url_for('auth.logout') }}">Log out</a>
     {% else %}
