@@ -8,6 +8,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+{% block head %}{% endblock %}
 </head>
 <body>
 
@@ -18,11 +19,12 @@
   {% else %}
     <a class="logo" href="{{ url_for('home') }}"><span class="logo-mark">&#127836;</span>Makan Mana</a>
   {% endif %}
-  <div class="auth">
+  <div class="auth{% if g.user %} auth-in{% endif %}">
     {% if g.user %}
       <!-- sync button not here anymore, its in the dashboard sidebar now (admin only) -->
       <!-- decide already got in the dashboard sidebar, so this one is for going back to dashboard -->
       <a class="btn btn-ghost btn-sm" href="{{ url_for('dashboard') }}">Dashboard</a>
+      <a class="btn btn-ghost btn-sm" href="{{ url_for('room.index') }}">Group room</a>
       <a class="btn btn-ghost btn-sm" href="{{ url_for('auth.me') }}">{{ g.user['display_name'] }}</a>
       <a class="btn btn-solid btn-sm" href="{{ url_for('auth.logout') }}">Log out</a>
     {% else %}
@@ -30,6 +32,20 @@
       <a class="btn btn-solid btn-sm" href="{{ url_for('auth.register') }}">Sign up</a>
     {% endif %}
   </div>
+
+  {# phones only: 4 buttons dont fit, so they go in a menu. <details> opens
+     and closes when u tap the summary, the browser does it, no javascript #}
+  {% if g.user %}
+    <details class="menu">
+      <summary class="btn btn-ghost btn-sm">&#9776; Menu</summary>
+      <div class="menu-links">
+        <a href="{{ url_for('dashboard') }}">Dashboard</a>
+        <a href="{{ url_for('room.index') }}">Group room</a>
+        <a href="{{ url_for('auth.me') }}">{{ g.user['display_name'] }}</a>
+        <a class="menu-out" href="{{ url_for('auth.logout') }}">Log out</a>
+      </div>
+    </details>
+  {% endif %}
 </header>
 
 <main>

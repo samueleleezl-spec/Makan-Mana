@@ -1,0 +1,172 @@
+"""quick check that the group decide room works start to finish.
+run it with: python test_room.py
+
+same style as the other tests, just asserts. 2 fake ppl (ali = host,
+bala = friend) make a room, join, do the bracket, and get a winner
+"""
+import os
+import re
+import tempfile
+
+from markupsafe import escape  # same escaping jinja does, & -> &amp; etc
+
+from app import create_app
+from app.db import get_db, init_db
+
+fd, db_path = tempfile.mkstemp(suffix=".sqlite")
+os.close(fd)
+
+app = create_app()
+app.config["DATABASE"] = db_path
+app.config["MAIL_DIR"] = tempfile.mkdtemp()  # signing up sends a fake email
+app.config["MAIL_USERNAME"] = None  # never send real emails from the test
+app.config["TESTING"] = True
+with app.app_context():
+    init_db()
+    for sql in ("restaurants.sql", "rooms.sql"):
+        with app.open_resource(sql) as f:
+            get_db().executescript(f.read().decode("utf8"))
+
+
+def make_user(email, name):
+    c = app.test_client()
+    c.post("/auth/register", data={"email": email, "display_name": name, "password": "abc123"})
+    c.post("/auth/login", data={"email": email, "password": "abc123"})
+    return c
+
+
+def play_bracket(c, code, keep):
+    # goes thru the whole bracket. no keep = always picks the left one.
+    # with keep = picks the left one if its in keep, otherwise the right one.
+    # gives back the places it picked
+    picked = []
+    while True:
+        r = c.get(f"/room/{code}/play")
+        if r.status_code == 302:  # bracket done, sent back to the room
+            return picked
+        left, right = [int(x) for x in re.findall(rb'name="winner_id" value="(\d+)"', r.data)]
+        pick = left if (not keep or left in keep) else right
+        c.post(f"/room/{code}/play", data={"winner_id": pick})
+        picked.append(pick)
+
+
+def query(sql, args=()):
+    with app.app_context():
+        return get_db().execute(sql, args).fetchall()
+
+
+ali = make_user("ali@test.com", "ali")
+bala = make_user("bala@test.com", "bala")
+
+# logged out ppl get sent to login, and login remembers the room
+r = app.test_client().get("/room/ABC123")
+assert r.headers["Location"] == "/auth/login?next=/room/ABC123"
+
+# ali makes a halal room
+r = ali.post("/room/new", data={"halal": "on", "budget": ""})
+code = r.headers["Location"].split("/")[-1]
+assert len(code) == 6
+
+# bala joins with the code box, lowercase + spaces still works
+r = bala.post("/room/join", data={"code": f" {code.lower()} "}, follow_redirects=True)
+assert b"bala" in r.data and b"ali" in r.data
+
+# wrong code = message, not a crash
+r = bala.post("/room/join", data={"code": "ZZZZZZ"}, follow_redirects=True)
+assert b"no room with that code" in r.data
+
+# only the host can start
+r = bala.post(f"/room/{code}/start", follow_redirects=True)
+assert b"only the host" in r.data
+
+# host starts = 8 places in bracket order, all halal bc the room said so
+ali.post(f"/room/{code}/start")
+deck = query(
+    "SELECT restaurant.* FROM room_place JOIN restaurant ON restaurant.id = room_place.restaurant_id"
+    " ORDER BY position"
+)
+assert len(deck) == 8
+assert len({p["id"] for p in deck}) == 8, "no place twice in the deck"
+from app.pick import HALAL_LABELS
+assert all(p["halal_status"] in HALAL_LABELS for p in deck)
+
+# the same duel saved twice (2 taps at the same time) only counts once
+with app.app_context():
+    db = get_db()
+    for _ in range(2):
+        db.execute(
+            "INSERT OR IGNORE INTO duel (room_id, round, user_id, winner_id, loser_id)"
+            " VALUES (1, 1, 1, ?, ?)", (deck[0]["id"], deck[1]["id"]))
+    assert db.execute("SELECT count(*) FROM duel").fetchone()[0] == 1
+    db.execute("DELETE FROM duel")
+    db.commit()
+
+# a bracket of 8 = 7 taps. ali always picks the left one so deck[0] wins
+picked = play_bracket(ali, code, set())
+assert len(picked) == 7 and picked[-1] == deck[0]["id"]
+r = bala.get(f"/room/{code}")
+assert b"1 / 2 done" in r.data, "live progress"
+
+# tapping a place thats not in ur duel doesnt count
+r = bala.get(f"/room/{code}/play")
+bala.post(f"/room/{code}/play", data={"winner_id": 99999})
+assert query("SELECT count(*) FROM duel WHERE user_id = 2")[0][0] == 0
+
+# bala picks the right one every time except when deck[0] shows up
+picked = play_bracket(bala, code, {deck[0]["id"]})
+assert picked[:4] == [deck[0]["id"], deck[3]["id"], deck[5]["id"], deck[7]["id"]]
+assert picked[-1] == deck[0]["id"]
+assert query("SELECT count(*) FROM duel")[0][0] == 14
+assert all(m["done"] for m in query("SELECT * FROM room_member"))
+
+# elo: deck[0] won 6 duels so its above 1000 everywhere. everyone, personal, group
+fav = deck[0]["id"]
+assert query("SELECT rating FROM restaurant_rating WHERE restaurant_id = ?", (fav,))[0][0] > 1050
+assert query("SELECT rating FROM personal_rating WHERE user_id = 1 AND restaurant_id = ?", (fav,))[0][0] > 1000
+assert query("SELECT rating FROM group_rating WHERE restaurant_id = ?", (fav,))[0][0] > 1050
+
+# done ppl cant play again (would count the elo twice)
+assert ali.get(f"/room/{code}/play").status_code == 302
+
+# only the host can end it, then everyone sees the same winner
+bala.post(f"/room/{code}/finish")
+assert query("SELECT status FROM room")[0][0] == "swiping"
+ali.post(f"/room/{code}/finish")
+r = bala.get(f"/room/{code}", follow_redirects=True)
+assert b"picked" in r.data
+assert f"<h1>{escape(deck[0]['name'])}</h1>".encode() in r.data
+assert b"ali" in r.data and b"bala" in r.data, "everyones own pick shows"
+
+# play again = same room, round 2, everyone not done anymore, group elo kept
+r = ali.post(f"/room/{code}/again", follow_redirects=True)
+assert b"round 2" in r.data and b"faves" in r.data
+assert query("SELECT round, status FROM room")[0][:] == (2, "waiting")
+assert not any(m["done"] for m in query("SELECT * FROM room_member"))
+ali.post(f"/room/{code}/start")
+assert query("SELECT count(*) FROM room_place WHERE round = 2")[0][0] == 8
+# group fav from round 1 is the top seed now (position 0)
+assert query("SELECT restaurant_id FROM room_place WHERE round = 2 AND position = 0")[0][0] == fav
+
+# named rooms show up in ur rooms
+ali.post("/room/new", data={"name": "the boys"})
+assert b"the boys" in ali.get("/room/").data
+
+# leaving: bala leaves = gone from the room and from her rooms list
+code3 = ali.post("/room/new", data={"name": "leave test"}).headers["Location"].split("/")[-1]
+bala.post(f"/room/{code3}/join")
+r = bala.post(f"/room/{code3}/leave", follow_redirects=True)
+assert b"u left leave test" in r.data
+assert query("SELECT count(*) FROM room_member WHERE room_id = (SELECT id FROM room WHERE code = ?)", (code3,))[0][0] == 1
+# host leaves = the next person becomes host
+bala.post(f"/room/{code3}/join")
+ali.post(f"/room/{code3}/leave")
+bala_id = query("SELECT id FROM user WHERE email = 'bala@test.com'")[0][0]
+assert query("SELECT host_id FROM room WHERE code = ?", (code3,))[0][0] == bala_id
+
+# smart pick for us in a new room gives 2 cards
+code2 = ali.post("/room/new", data={}).headers["Location"].split("/")[-1]
+r = ali.post(f"/room/{code2}/smartpick")
+assert r.data.count(b"tap to pick") == 2
+
+os.unlink(db_path)
+print("group room works: make, join, bracket, elo, results, smart pick")

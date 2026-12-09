@@ -1,0 +1,109 @@
+{% extends "base.html" %}
+{% block title %}{{ room['name'] or "Room " ~ room['code'] }} &middot; Makan Mana{% endblock %}
+{% block head %}
+  {# reloads the page every 10 sec so u see ppl join and finish their
+     bracket, no javascript needed. stops once the room is done #}
+  {% if room['status'] != 'done' %}<meta http-equiv="refresh" content="10">{% endif %}
+{% endblock %}
+{% block content %}
+{# lobby layout off quizlet (big join code) + playstation party (ppl list
+   with an owner tag) on mobbin #}
+<div class="lobby">
+  <div class="card">
+    <p class="sub">{{ room['name'] or "group room" }} &middot; round {{ room['round'] }}</p>
+
+    {% if not is_member %}
+      <form method="post" action="{{ url_for('room.join', code=room['code']) }}">
+        <button class="btn btn-solid full" type="submit">Join this room</button>
+      </form>
+    {% endif %}
+
+    <div class="code-box">
+      <span class="sub">room code</span>
+      <span class="code">{{ room['code'] }}</span>
+    </div>
+
+    <label for="link">or send this link to the gc</label>
+    {# readonly so u can tap it and copy, but not change it #}
+    <input id="link" type="text" readonly value="{{ url_for('room.show', code=room['code'], _external=True) }}">
+
+    <div class="chips filters">
+      {% if room['halal_only'] %}<span class="chip chip-green">halal only</span>
+      {% else %}<span class="chip">halal or not</span>{% endif %}
+      <span class="chip">{{ room['budget'] or "any budget" }}</span>
+    </div>
+  </div>
+
+  <div class="card">
+    {% if room['status'] == 'swiping' %}
+      {# how far the room is. width in % so the bar fills up as ppl finish #}
+      <div class="bar"><span style="width: {{ (done_count * 100 / members|length)|round }}%"></span></div>
+      <p class="bar-label">{{ done_count }} / {{ members|length }} done</p>
+    {% endif %}
+
+    <p class="sub">whos in &middot; {{ members|length }}</p>
+    <ul class="people">
+      {% for m in members %}
+        <li>
+          {# first letter of their name in a circle, 4 colours so they dont all look the same #}
+          <span class="avatar a{{ loop.index0 % 4 }}">{{ m['display_name'][0]|upper }}</span>
+          <span class="who">
+            {{ m['display_name'] }}
+            {% if m['id'] == room['host_id'] %}<span class="pill">host</span>{% endif %}
+          </span>
+          {% if room['status'] == 'swiping' %}
+            {% if m['done'] %}<span class="pill pill-done">done &#10003;</span>
+            {% else %}<span class="pill pill-wait">picking...</span>{% endif %}
+          {% endif %}
+        </li>
+      {% endfor %}
+    </ul>
+    {% if room['status'] == 'waiting' and members|length == 1 %}
+      <p class="empty">just u rn &#128064; send the code to the gc</p>
+    {% endif %}
+
+    {% if faves %}
+      <p class="sub">ur groups faves so far</p>
+      <ol class="faves">
+        {% for f in faves %}<li>{{ f['name'] }}<span>{{ f['rating'] }} elo</span></li>{% endfor %}
+      </ol>
+    {% endif %}
+
+    {% if room['status'] == 'waiting' %}
+      {% if is_host %}
+        <form method="post" action="{{ url_for('room.start', code=room['code']) }}">
+          <button class="btn btn-solid full" type="submit">Start the bracket</button>
+        </form>
+        <form method="post" action="{{ url_for('room.smartpick', code=room['code']) }}">
+          <button class="btn btn-ghost full" type="submit">Too lazy? Smart pick for us</button>
+        </form>
+        <p class="hint center">wait for everyone to join first, the places get picked when u press start</p>
+      {% else %}
+        <p class="empty">waiting for the host to start</p>
+      {% endif %}
+    {% elif room['status'] == 'swiping' and is_member %}
+      {% if not me_done %}
+        <a class="btn btn-solid full" href="{{ url_for('room.play', code=room['code']) }}">Play ur bracket</a>
+      {% elif done_count < members|length %}
+        <p class="empty">ur bracket is done, waiting for the rest</p>
+      {% else %}
+        <p class="empty">everyones done! &#127881;</p>
+      {% endif %}
+      {% if is_host %}
+        <form method="post" action="{{ url_for('room.finish', code=room['code']) }}">
+          <button class="btn {{ 'btn-solid' if done_count == members|length else 'btn-ghost' }} full" type="submit">Show results</button>
+        </form>
+        {% if done_count < members|length %}
+          <p class="hint center">not everyone is done, pressing this ends it for them</p>
+        {% endif %}
+      {% endif %}
+    {% endif %}
+
+    {% if is_member %}
+      <form method="post" action="{{ url_for('room.leave', code=room['code']) }}">
+        <button class="btn-link danger" type="submit">leave this room</button>
+      </form>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

@@ -87,7 +87,14 @@ def login():
             session.clear()
             session["user_id"] = user["id"]
             session["login_date"] = str(date.today())  # e.g. "2026-12-03", so login only lasts today
-            # after login go dashboard, not back to the landing page
+            # opened a room link while logged out? go back to the room after.
+            # only paths on our own site tho (one / at the start, no \) or
+            # someone could make a login link that sends u to a scam site
+            next_page = request.args.get("next", "")
+            safe = next_page.startswith("/") and not next_page.startswith("//")
+            if safe and "\\" not in next_page:
+                return redirect(next_page)
+            # normal login go dashboard, not back to the landing page
             return redirect(url_for("dashboard"))
 
         flash(error)
@@ -126,7 +133,8 @@ def login_required(view):
     @functools.wraps(view)
     def wrapped_view(**kwargs):
         if g.user is None:
-            return redirect(url_for("auth.login"))
+            # remember where u were going so login can send u back there
+            return redirect(url_for("auth.login", next=request.path))
         return view(**kwargs)
 
     return wrapped_view

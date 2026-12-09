@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}Group room &middot; Makan Mana{% endblock %}
+{% block content %}
+<div class="pair solo">
+  <form class="card" method="post" action="{{ url_for('room.new') }}">
+    <h1>Start a group room</h1>
+    <p class="sub">u set the filters, send the code to the gc, everyone picks left or right</p>
+
+    <label for="name">Group name (optional)</label>
+    <input id="name" name="name" maxlength="40" placeholder="the boys" autocomplete="off">
+
+    <label class="check"><input type="checkbox" name="halal"> Halal only</label>
+
+    <label for="budget">Budget</label>
+    <select id="budget" name="budget">
+      <option value="">Any</option>
+      {% for row in prices %}
+        <option value="{{ row['price'] }}">{{ row['price'] }}</option>
+      {% endfor %}
+    </select>
+
+    <button class="btn btn-solid full" type="submit">Make the room</button>
+  </form>
+
+  <form class="card" method="post" action="{{ url_for('room.join_code') }}">
+    <h1>Got a code?</h1>
+    <p class="sub">someone in the gc made a room already</p>
+    <label for="code">Room code</label>
+    <input id="code" name="code" required maxlength="6" placeholder="K7P2QX" autocomplete="off">
+    <button class="btn btn-ghost full" type="submit">Join</button>
+  </form>
+
+  {% if my_rooms %}
+    <div class="card">
+      <h1>Ur rooms</h1>
+      <p class="sub">ur saved groups, the group elo carries over every round</p>
+      <ul class="people">
+        {% for r in my_rooms %}
+          <li>
+            <span class="avatar a{{ loop.index0 % 4 }}">{{ (r['name'] or r['code'])[0]|upper }}</span>
+            <a class="who" href="{{ url_for('room.show', code=r['code']) }}">{{ r['name'] or r['code'] }}</a>
+            <span class="pill {{ 'pill-done' if r['status'] == 'done' else 'pill-wait' }}">round {{ r['round'] }} &middot; {{ r['status'] }}</span>
+          </li>
+        {% endfor %}
+      </ul>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

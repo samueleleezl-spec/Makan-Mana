@@ -14,9 +14,9 @@ from app.pick import smart_pick
 # --- part 1: smart_pick on its own, with made up places ---
 # plain dicts work bc smart_pick only does place["id"] etc, same as db rows
 places = [
-    {"id": 1, "halal_status": "Halal-certified", "price": "RM1–20"},
-    {"id": 2, "halal_status": "Muslim-owned", "price": "RM1–20"},
-    {"id": 3, "halal_status": "Halal-certified", "price": "RM20–40"},
+    {"id": 1, "halal_status": "Halal", "price": "RM1–20"},
+    {"id": 2, "halal_status": "Muslim-friendly", "price": "RM1–20"},
+    {"id": 3, "halal_status": "Halal", "price": "RM20–40"},
     {"id": 4, "halal_status": "Non-halal", "price": "RM1–20"},
     {"id": 5, "halal_status": "Not confirmed", "price": "RM20–40"},
 ]
@@ -91,7 +91,7 @@ assert b"Pick for me" in r.data and "RM1–20".encode() in r.data
 
 # pressing pick gives the 2 cards
 r = c.post("/decide/pick", data={"budget": ""})
-assert r.data.count(b"This one") == 2, "should show 2 places"
+assert r.data.count(b"tap to pick") == 2, "should show 2 places"
 
 # a budget nothing has = back to the form with a message
 r = c.post("/decide/pick", data={"budget": "RM999"}, follow_redirects=True)
@@ -100,7 +100,7 @@ assert b"nothing matches" in r.data
 # choosing a place shows it and remembers it, newest first, max 5
 for place_id in [1, 2, 3, 4, 5, 6]:
     r = c.post("/decide/choose", data={"place_id": place_id})
-    assert b"Go eat at" in r.data
+    assert b"no more arguing" in r.data
 with c.session_transaction() as s:
     assert s["recent"] == [6, 5, 4, 3, 2], s["recent"]
 
@@ -109,8 +109,27 @@ c.post("/decide/choose", data={"place_id": 7, "other_id": 8})
 with app.app_context():
     rows = get_db().execute("SELECT * FROM restaurant_rating ORDER BY restaurant_id").fetchall()
     assert [(r["restaurant_id"], r["rating"]) for r in rows] == [(7, 1016), (8, 984)], rows
+    mine = get_db().execute("SELECT restaurant_id, rating FROM personal_rating ORDER BY restaurant_id").fetchall()
+    assert [tuple(r) for r in mine] == [(7, 1016), (8, 984)], "personal elo too"
 with c.session_transaction() as s:
     s["recent"] = [6, 5, 4, 3, 2]  # put it back for the checks below
+
+# decide for me uses MY elo. everyone loves 9 but i hate it, so mine wins.
+# 10 i never rated so it falls back to everyones score
+with app.app_context():
+    db = get_db()
+    user_id = db.execute("SELECT id FROM user WHERE email = 'zarif@test.com'").fetchone()["id"]
+    db.execute("INSERT INTO restaurant_rating VALUES (9, 1300), (10, 1100)")
+    db.execute("INSERT INTO personal_rating VALUES (?, 9, 800)", (user_id,))
+    db.commit()
+from app import decide
+seen = {}
+real_smart_pick = decide.smart_pick
+decide.smart_pick = lambda *args: seen.update(args[-1]) or real_smart_pick(*args)
+c.post("/decide/pick", data={"budget": ""})
+decide.smart_pick = real_smart_pick
+assert seen[9] == 800, "my rating should beat everyones"
+assert seen[10] == 1100, "never rated = use everyones"
 
 # junk place id doesnt crash and doesnt get saved
 r = c.post("/decide/choose", data={"place_id": "lol"}, follow_redirects=True)
