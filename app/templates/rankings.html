@@ -19,21 +19,7 @@
   {% include "_sidebar.html" %}
 
   <main class="dash-main">
-    <h1>Rankings</h1>
-    <p class="dash-sub">Score come from everyone's votes in Decide. Higher = more ppl pick it.</p>
-
-    <div class="dash-card">
-      <ol class="dash-list">
-        {% for p in places %}
-          <li>
-            <span>{{ loop.index }}. {{ p['name'] }} <small class="cuisine">{{ p['cuisine'] or '' }}</small></span>
-            <span class="score">{{ p['rating']|round|int }}</span>
-          </li>
-        {% else %}
-          <li>No votes yet, go use Decide first</li>
-        {% endfor %}
-      </ol>
-    </div>
+    <!-- empty first. other dev will put the rankings stuff in here -->
   </main>
 
 </div>

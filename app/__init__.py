@@ -99,13 +99,7 @@ def create_app():
     @app.route("/rankings")
     @login_required
     def rankings():
-        # same like top rated in dashboard but show every place that got votes, not just 5
-        places = db.get_db().execute(
-            "SELECT restaurant.name, restaurant.cuisine, restaurant_rating.rating"
-            " FROM restaurant_rating"
-            " JOIN restaurant ON restaurant.id = restaurant_rating.restaurant_id"
-            " ORDER BY restaurant_rating.rating DESC"
-        ).fetchall()
-        return render_template("rankings.html", places=places)
+        # empty first, the other dev gonna add the rankings stuff here later
+        return render_template("rankings.html")
 
     return app

@@ -121,12 +121,6 @@
     font-weight: 700;
 }
 
-/* the small grey cuisine text next to the name in rankings */
-.cuisine {
-    color: var(--muted);
-    font-size: .8rem;
-}
-
 /* stop the "Open" n the score from going 2 lines when the name long */
 .dash-list .open-now,
 .dash-list .score {
