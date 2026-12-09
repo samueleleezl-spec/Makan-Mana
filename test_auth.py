@@ -76,8 +76,7 @@ assert b"Logged in" in c.get("/auth/me").data
 c2 = app.test_client()
 assert c2.get("/auth/me").status_code == 302
 
-# log out first, bc now if u still logged in the login page just push u to dashboard
-# n the forgot password message wont show. forgot password is for logged out ppl anyway
+# log out first, forgot password is for logged out ppl anyway
 c.get("/auth/logout")
 
 # forgot password with an email that doesnt exist says the same thing

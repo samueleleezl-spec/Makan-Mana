@@ -20,8 +20,7 @@
     <a href="#rankings">Rankings</a>
     <a href="#group">Group room</a>
   </nav>
-  <!-- landing page always show log in / sign up only, dont want ppl see ur name or the sync button here.
-       if u still logged in, log in button just bring u straight to dashboard (see login() in auth.py) -->
+  <!-- landing page always show log in / sign up only. opening this page log u out anyway (see home() in __init__.py) -->
   <div class="auth">
     <a class="btn btn-ghost" href="{{ url_for('auth.login') }}">Log in</a>
     <a class="btn btn-solid" href="{{ url_for('auth.register') }}">Sign up</a>

@@ -68,10 +68,6 @@ def register():
 
 @bp.route("/login", methods=("GET", "POST"))
 def login():
-    # already logged in? no need type password again, just go dashboard
-    if g.user is not None:
-        return redirect(url_for("dashboard"))
-
     if request.method == "POST":
         email = request.form["email"]
         password = request.form["password"]

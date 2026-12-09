@@ -1,7 +1,7 @@
 import os
 from datetime import datetime, timedelta, timezone
 
-from flask import Flask, render_template
+from flask import Flask, render_template, session
 
 # Malaysia is 8 hours ahead of UTC
 MALAYSIA_TIME = timezone(timedelta(hours=8))
@@ -61,6 +61,10 @@ def create_app():
 
     @app.route("/")
     def home():
+        # open the landing page = log out. so every time ppl open the site
+        # they must type email n password again, wont auto login
+        session.clear()
+
         restaurants = db.get_db().execute(
             "SELECT * FROM restaurant ORDER BY id"
         ).fetchall()
