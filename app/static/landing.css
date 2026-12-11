@@ -1009,12 +1009,34 @@ h4 {
 }
 
 @media (max-width:560px) {
+    /* on phones "Log in" and "Makan Mana" were breaking onto 2 lines */
     .nav {
-        padding: 12px 16px;
+        padding: 10px 12px;
+        gap: 8px;
+    }
+
+    .logo {
+        font-size: 1.05rem;
+        gap: 8px;
+        white-space: nowrap;
+    }
+
+    .logo-mark {
+        width: 30px;
+        height: 30px;
+    }
+
+    /* if there are 3 buttons (admin), let them go to a 2nd row instead of off the screen */
+    .auth {
+        gap: 6px;
+        flex-wrap: wrap;
+        justify-content: flex-end;
     }
 
     .auth .btn {
-        padding: 10px 14px;
+        padding: 8px 11px;
+        font-size: .78rem;
+        white-space: nowrap;
     }
 
     .hero {

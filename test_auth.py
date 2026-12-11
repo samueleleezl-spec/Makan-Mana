@@ -27,6 +27,9 @@ with app.app_context():
     # table too or logging in crashes when it lands on home
     with app.open_resource("restaurants.sql") as f:
         get_db().executescript(f.read().decode("utf8"))
+    # login goes to dashboard now n dashboard shows top rated, so need the elo table also
+    with app.open_resource("rooms.sql") as f:
+        get_db().executescript(f.read().decode("utf8"))
 
 c = app.test_client()
 
@@ -72,6 +75,9 @@ assert b"Logged in" in c.get("/auth/me").data
 # logged out ppl get bounced off /me
 c2 = app.test_client()
 assert c2.get("/auth/me").status_code == 302
+
+# log out first, forgot password is for logged out ppl anyway
+c.get("/auth/logout")
 
 # forgot password with an email that doesnt exist says the same thing
 # and doesnt send anything

@@ -20,17 +20,10 @@
     <a href="#rankings">Rankings</a>
     <a href="#group">Group room</a>
   </nav>
+  <!-- landing page always show log in / sign up only. opening this page log u out anyway (see home() in __init__.py) -->
   <div class="auth">
-    {% if g.user %}
-      {% if g.user['is_admin'] %}
-        <a class="btn btn-ghost" href="{{ url_for('sync.sync') }}">Sync</a>
-      {% endif %}
-      <a class="btn btn-ghost" href="{{ url_for('auth.me') }}">{{ g.user['display_name'] }}</a>
-      <a class="btn btn-solid" href="{{ url_for('auth.logout') }}">Log out</a>
-    {% else %}
-      <a class="btn btn-ghost" href="{{ url_for('auth.login') }}">Log in</a>
-      <a class="btn btn-solid" href="{{ url_for('auth.register') }}">Sign up</a>
-    {% endif %}
+    <a class="btn btn-ghost" href="{{ url_for('auth.login') }}">Log in</a>
+    <a class="btn btn-solid" href="{{ url_for('auth.register') }}">Sign up</a>
   </div>
 </header>
 
@@ -140,9 +133,6 @@
               <li class="open-now">🟢 Open now</li>
             {% elif open_now == False %}
               <li class="closed-now">🔴 Closed</li>
-            {% endif %}
-            {% if r['price'] %}
-              <li>💰 {{ r['price'] }}</li>
             {% endif %}
             <li>🕗 {{ r['opening_hours'] or 'Hours not listed' }}</li>
           </ul>

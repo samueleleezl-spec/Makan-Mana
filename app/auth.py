@@ -94,7 +94,8 @@ def login():
             safe = next_page.startswith("/") and not next_page.startswith("//")
             if safe and "\\" not in next_page:
                 return redirect(next_page)
-            return redirect(url_for("home"))
+            # normal login go dashboard, not back to the landing page
+            return redirect(url_for("dashboard"))
 
         flash(error)
 
