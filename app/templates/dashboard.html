@@ -52,13 +52,8 @@
 
       <div class="dash-card">
         <h2>Top rated</h2>
-        <ol class="dash-list">
-          {% for r in top_rated %}
-            <li><span>{{ loop.index }}. {{ r['name'] }}</span><span class="score">{{ r['rating']|round|int }}</span></li>
-          {% else %}
-            <li>No votes yet, go use Decide first</li>
-          {% endfor %}
-        </ol>
+        <!-- leave this empty for now, top_rated still pass in from the route if want put back -->
+        <ol class="dash-list"></ol>
       </div>
     </div>
   </main>
