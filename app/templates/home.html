@@ -113,9 +113,11 @@
       </div>
     </div>
 
+    <!-- how many cards to show, comes from ?show= in the url. no show = 4 -->
+    {% set show = request.args.get('show', 4)|int(4) %}
     <div class="cards" id="spot-list">
       {% for r in restaurants %}
-      <article class="spot" {% if loop.index > 4 %}hidden{% endif %}>
+      <article class="spot" {% if loop.index > show %}hidden{% endif %}>
         <div class="photo"></div>
         <div class="spot-body">
           <div class="tags">
@@ -143,27 +145,16 @@
     </div>
 
     <div class="center">
-      {% if restaurants|length > 4 %}
-        <button class="btn btn-outline" type="button" id="more-btn">More</button>
+      <!-- more = reload page with 12 more cards (3 rows), #spot-list so it jump back here not the top -->
+      {% if restaurants|length > show %}
+        <a class="btn btn-outline" href="?show={{ show + 12 }}#spot-list">More</a>
+      {% endif %}
+      <!-- less = back to only 4 cards, only show after user click more -->
+      {% if show > 4 %}
+        <a class="btn btn-outline" href="?show=4#spot-list">Less</a>
       {% endif %}
       <button class="btn btn-dark" type="button">Suggest a new spot</button>
     </div>
-
-    <script>
-      // first 4 cards show on load, every click on More shows 12 more (3 rows)
-      const moreBtn = document.getElementById("more-btn");
-      if (moreBtn) {
-        moreBtn.addEventListener("click", function () {
-          const hiddenCards = document.querySelectorAll("#spot-list .spot[hidden]");
-          for (let i = 0; i < 12 && i < hiddenCards.length; i++) {
-            hiddenCards[i].hidden = false;
-          }
-          if (hiddenCards.length <= 12) {
-            moreBtn.remove();
-          }
-        });
-      }
-    </script>
   </div>
 </section>
 
