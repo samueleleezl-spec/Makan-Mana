@@ -12,18 +12,18 @@
 
   <!-- everything here stay inside the dashboard, NOTHING go back to landing page -->
   <nav class="side-links">
-    <!-- no emoji here, too many emoji make it look messy -->
-    <a {% if page == 'dashboard' %}class="active"{% endif %} href="{{ url_for('dashboard') }}">Dashboard</a>
-    <a href="{{ url_for('decide.form') }}">Decide</a>
+    <!-- icon beside every word, easier to find stuff without reading every letter (dyslexia) -->
+    <a {% if page == 'dashboard' %}class="active"{% endif %} href="{{ url_for('dashboard') }}"><i class="ph ph-house" aria-hidden="true"></i>Dashboard</a>
+    <a href="{{ url_for('decide.form') }}"><i class="ph ph-dice-five" aria-hidden="true"></i>Decide</a>
     <!-- rooms not done yet so no link first -->
-    <span class="soon">Rooms</span>
-    <a {% if page == 'rankings' %}class="active"{% endif %} href="{{ url_for('rankings') }}">Rankings</a>
-    <a href="{{ url_for('auth.me') }}">Profile</a>
+    <span class="soon"><i class="ph ph-users-three" aria-hidden="true"></i>Rooms</span>
+    <a {% if page == 'rankings' %}class="active"{% endif %} href="{{ url_for('rankings') }}"><i class="ph ph-trophy" aria-hidden="true"></i>Rankings</a>
+    <a href="{{ url_for('auth.me') }}"><i class="ph ph-user" aria-hidden="true"></i>Profile</a>
     <!-- only admin can see this one. normal ppl wont even see the button -->
     {% if g.user['is_admin'] %}
-      <a href="{{ url_for('sync.sync') }}">Sync</a>
+      <a href="{{ url_for('sync.sync') }}"><i class="ph ph-arrows-clockwise" aria-hidden="true"></i>Sync</a>
     {% endif %}
   </nav>
 
-  <a class="btn btn-ghost side-logout" href="{{ url_for('auth.logout') }}">Log out</a>
+  <a class="btn btn-ghost side-logout" href="{{ url_for('auth.logout') }}"><i class="ph ph-sign-out" aria-hidden="true"></i>Log out</a>
 </aside>
