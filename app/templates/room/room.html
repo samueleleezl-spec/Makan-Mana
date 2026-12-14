@@ -62,13 +62,6 @@
       <p class="empty">just u rn &#128064; send the code to the gc</p>
     {% endif %}
 
-    {% if faves %}
-      <p class="sub">ur groups faves so far</p>
-      <ol class="faves">
-        {% for f in faves %}<li>{{ f['name'] }}<span>{{ f['rating'] }} elo</span></li>{% endfor %}
-      </ol>
-    {% endif %}
-
     {% if room['status'] == 'waiting' %}
       {% if is_host %}
         <form method="post" action="{{ url_for('room.start', code=room['code']) }}">

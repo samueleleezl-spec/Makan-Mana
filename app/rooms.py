@@ -177,8 +177,8 @@ def finish(code):
 @bp.route("/<code>/again", methods=("POST",))
 @login_required
 def again(code):
-    # same group, new round. the group elo stays so the next deck is
-    # picked from what u guys liked last time
+    # same group, new round. everyones personal elo stays so the next
+    # deck is picked from what u guys liked last time
     room = get_room(code)
     if room["host_id"] == g.user["id"] and room["status"] == "done":
         db = get_db()
@@ -205,13 +205,6 @@ def show(code):
     ).fetchall()
     member_ids = [m["id"] for m in members]
     me_done = any(m["id"] == g.user["id"] and m["done"] for m in members)
-    # the groups top 3 by group elo, only shows up after the 1st round
-    faves = get_db().execute(
-        "SELECT restaurant.name, group_rating.rating FROM group_rating"
-        " JOIN restaurant ON restaurant.id = group_rating.restaurant_id"
-        " WHERE group_rating.room_id = ? ORDER BY group_rating.rating DESC LIMIT 3",
-        (room["id"],),
-    ).fetchall()
     return render_template(
         "room/room.html",
         room=room,
@@ -220,7 +213,6 @@ def show(code):
         is_host=room["host_id"] == g.user["id"],
         me_done=me_done,
         done_count=sum(m["done"] for m in members),
-        faves=faves,
     )
 
 

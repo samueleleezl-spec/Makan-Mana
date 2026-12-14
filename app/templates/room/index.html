@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% block title %}Group room &middot; Makan Mana{% endblock %}
 {% block content %}
-<div class="pair solo">
+<div class="stack">
   <form class="card" method="post" action="{{ url_for('room.new') }}">
     <h1>Start a group room</h1>
     <p class="sub">u set the filters, send the code to the gc, everyone picks left or right</p>
@@ -33,7 +33,7 @@
   {% if my_rooms %}
     <div class="card">
       <h1>Ur rooms</h1>
-      <p class="sub">ur saved groups, the group elo carries over every round</p>
+      <p class="sub">ur saved groups, play again anytime</p>
       <ul class="people">
         {% for r in my_rooms %}
           <li>
