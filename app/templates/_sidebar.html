@@ -15,7 +15,7 @@
     <a {% if page == 'dashboard' %}class="active"{% endif %} href="{{ url_for('dashboard') }}">🏠 Dashboard</a>
     <a href="{{ url_for('decide.form') }}">🎲 Decide</a>
     <!-- rooms not done yet so no link first -->
-    <span class="soon">👥 Rooms <small>soon</small></span>
+    <span class="soon">👥 Rooms</span>
     <a {% if page == 'rankings' %}class="active"{% endif %} href="{{ url_for('rankings') }}">🏆 Rankings</a>
     <a href="{{ url_for('auth.me') }}">👤 Profile</a>
     <!-- only admin can see this one. normal ppl wont even see the button -->

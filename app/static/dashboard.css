@@ -49,15 +49,6 @@
     color: var(--muted);
 }
 
-.soon small {
-    background: var(--yellow);
-    color: var(--ink);
-    padding: 2px 8px;
-    border-radius: 999px;
-    font-size: .7rem;
-    font-weight: 700;
-}
-
 /* push log out all the way to the bottom */
 .side-logout {
     margin-top: auto;
