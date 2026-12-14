@@ -166,10 +166,36 @@ ali.post(f"/room/{code3}/leave")
 bala_id = query("SELECT id FROM user WHERE email = 'bala@test.com'")[0][0]
 assert query("SELECT host_id FROM room WHERE code = ?", (code3,))[0][0] == bala_id
 
+# time limit: made up numbers = no limit, a real one gets saved
+code4 = ali.post("/room/new", data={"time_limit": "999"}).headers["Location"].split("/")[-1]
+assert query("SELECT time_limit FROM room WHERE code = ?", (code4,))[0][0] is None
+code4 = ali.post("/room/new", data={"time_limit": "10"}).headers["Location"].split("/")[-1]
+assert b"10 min limit" in ali.get(f"/room/{code4}").data
+bala.post(f"/room/{code4}/join")
+# start = the timer starts and counts down
+r = ali.post(f"/room/{code4}/start", follow_redirects=True)
+assert b"10 min left" in r.data
+assert query("SELECT closes_at FROM room WHERE code = ?", (code4,))[0][0] is not None
+# ali does 1 duel then time runs out (pretend by moving closes_at back)
+r = ali.get(f"/room/{code4}/1v1")
+left = int(re.findall(rb'name="winner_id" value="(\d+)"', r.data)[0])
+ali.post(f"/room/{code4}/1v1", data={"winner_id": left})
+with app.app_context():
+    get_db().execute("UPDATE room SET closes_at = datetime('now', '-1 minutes') WHERE code = ?", (code4,))
+    get_db().commit()
+# opening the lobby after = room closes, goes to results, nobody can play more
+r = bala.get(f"/room/{code4}", follow_redirects=True)
+assert b"times up" in r.data and b"picked" in r.data
+assert query("SELECT status FROM room WHERE code = ?", (code4,))[0][0] == "done"
+assert bala.get(f"/room/{code4}/1v1").status_code == 302
+# play again = timer starts fresh next round
+ali.post(f"/room/{code4}/again")
+assert query("SELECT closes_at FROM room WHERE code = ?", (code4,))[0][0] is None
+
 # smart pick for us in a new room gives 2 cards
 code2 = ali.post("/room/new", data={}).headers["Location"].split("/")[-1]
 r = ali.post(f"/room/{code2}/smartpick")
 assert r.data.count(b"tap to pick") == 2
 
 os.unlink(db_path)
-print("group room works: make, join, bracket, elo, results, smart pick")
+print("group room works: make, join, bracket, elo, results, time limit, smart pick")

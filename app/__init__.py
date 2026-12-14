@@ -74,6 +74,12 @@ def create_app():
         restaurants. run: flask --app run init-rooms"""
         with app.open_resource("rooms.sql") as f:
             db.get_db().executescript(f.read().decode("utf8"))
+        # IF NOT EXISTS skips tables u already have, so rooms made before
+        # the time limit was a thing dont get the new columns. add them
+        columns = [row["name"] for row in db.get_db().execute("PRAGMA table_info(room)")]
+        for column, kind in (("time_limit", "INTEGER"), ("closes_at", "TEXT")):
+            if column not in columns:
+                db.get_db().execute(f"ALTER TABLE room ADD COLUMN {column} {kind}")
         print("ratings + rooms tables ready")
 
     @app.route("/")
