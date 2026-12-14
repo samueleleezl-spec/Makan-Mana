@@ -85,7 +85,20 @@ select{width:100%;padding:13px 14px;font:400 1rem var(--body);color:var(--ink);b
 .chip{padding:5px 10px;border-radius:99px;background:var(--sand);font-size:.78rem;font-weight:700}
 .chip-green{background:#DDF3E8;color:var(--green)}
 .chip-muted{color:var(--muted);font-weight:500}
-.chip-timer{background:var(--yellow)}
+/* the room timer. --t is a whole number that the animation counts down
+   from --secs to 0, 1 per second. --m = minutes (rounding (t-30)/60 is the
+   same as rounding down t/60), and the seconds are whats left over.
+   counter() is how css prints a number, so the text ticks with no js */
+@property --t{syntax:"<integer>";inherits:false;initial-value:0}
+@property --m{syntax:"<integer>";inherits:false;initial-value:0}
+@keyframes countdown{from{--t:var(--secs)}to{--t:0}}
+.timer-card{text-align:center}
+.timer{display:block;font-size:0;
+  animation:countdown calc(var(--secs) * 1s) linear forwards;
+  --m:calc((var(--t) - 30) / 60);
+  counter-reset:m var(--m) s calc(var(--t) - var(--m) * 60)}
+.timer::after{content:counter(m) ":" counter(s, decimal-leading-zero);
+  font:800 4.5rem/1.1 var(--display);color:var(--red);font-variant-numeric:tabular-nums}
 .pick-cta{font-weight:700;color:var(--red);font-size:.9rem}
 .or{align-self:center;display:grid;place-items:center;width:46px;height:46px;border-radius:50%;background:var(--ink);color:#fff;font:800 .9rem var(--display)}
 .maps{margin-top:18px}

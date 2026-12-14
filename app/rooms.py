@@ -213,7 +213,7 @@ def show(code):
     # starts, so the 1st time we see it going = start the timer.
     # shortcut: the room only closes when someone opens the lobby, but the
     # ppl who are done sit here and it reloads every 10 sec, so its fine
-    mins_left = None
+    secs_left = None
     if room["status"] == "swiping" and room["time_limit"]:
         if room["closes_at"] is None:
             db.execute(
@@ -231,7 +231,7 @@ def show(code):
             db.commit()
             flash("times up! voting closed")
             return redirect(url_for("room.results", code=room["code"]))
-        mins_left = math.ceil(secs_left / 60)
+        secs_left = math.ceil(secs_left)
 
     if room["status"] == "done":
         return redirect(url_for("room.results", code=room["code"]))
@@ -251,7 +251,7 @@ def show(code):
         is_host=room["host_id"] == g.user["id"],
         me_done=me_done,
         done_count=sum(m["done"] for m in members),
-        mins_left=mins_left,
+        secs_left=secs_left,
     )
 
 

@@ -174,7 +174,7 @@ assert b"10 min limit" in ali.get(f"/room/{code4}").data
 bala.post(f"/room/{code4}/join")
 # start = the timer starts and counts down
 r = ali.post(f"/room/{code4}/start", follow_redirects=True)
-assert b"10 min left" in r.data
+assert b"time left to vote" in r.data and (b"10:00" in r.data or b"9:59" in r.data)
 assert query("SELECT closes_at FROM room WHERE code = ?", (code4,))[0][0] is not None
 # ali does 1 duel then time runs out (pretend by moving closes_at back)
 r = ali.get(f"/room/{code4}/1v1")
