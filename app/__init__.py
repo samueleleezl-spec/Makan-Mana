@@ -111,7 +111,15 @@ def create_app():
             " ORDER BY restaurant_rating.rating DESC LIMIT 5"
         ).fetchall()
 
-        return render_template("dashboard.html", open_now=open_now, top_rated=top_rated)
+        # numbers for the 3 colour boxes at the top
+        halal_count = 0
+        for r in restaurants:
+            if r["halal_status"] in HALAL_LABELS:
+                halal_count += 1
+        today = datetime.now(MALAYSIA_TIME).strftime("%A, %d %B")
+
+        return render_template("dashboard.html", open_now=open_now, top_rated=top_rated,
+                               total=len(restaurants), halal_count=halal_count, today=today)
 
     @app.route("/rankings")
     @login_required

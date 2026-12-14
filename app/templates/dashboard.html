@@ -20,21 +20,27 @@
 
   <!-- MAIN PART -->
   <main class="dash-main">
+    <p class="dash-date">{{ today }}</p>
     <h1>Hi {{ g.user['display_name'] }}, hungry?</h1>
-    <p class="dash-sub">{{ open_now|length }} places open right now</p>
 
-    <div class="dash-cards">
-      <div class="dash-card">
-        <h2>Decide for me</h2>
-        <p>Can't decide? We give u some places, u pick one.</p>
-        <a class="btn btn-solid" href="{{ url_for('decide.form') }}">Start</a>
+    <!-- top part: big red decide box on the left, 2 plain numbers on the right -->
+    <div class="dash-top">
+      <div class="dash-hero">
+        <p class="hero-num">{{ open_now|length }}</p>
+        <p class="hero-text">places open right now.<br>Can't choose one? Let us pick.</p>
+        <a class="btn btn-dark" href="{{ url_for('decide.form') }}">Decide for me</a>
       </div>
 
-      <div class="dash-card">
-        <h2>Group room</h2>
-        <p>Vote with ur friends where to eat.</p>
-        <span class="btn btn-line">Coming soon</span>
+      <div class="dash-facts">
+        <p><b>{{ total }}</b>spots around campus</p>
+        <p><b>{{ halal_count }}</b>halal or muslim-friendly</p>
       </div>
+    </div>
+
+    <!-- group room just a thin line for now, not a full box, since it not ready -->
+    <div class="dash-room">
+      <p><b>Group room</b> Vote with ur friends where to eat.</p>
+      <span class="btn btn-line btn-sm">Coming soon</span>
     </div>
 
     <div class="dash-cards">
@@ -43,14 +49,22 @@
         <ul class="dash-list">
           <!-- only show first 5 so the box dont become super long -->
           {% for r in open_now[:5] %}
-            <li><span>{{ r['name'] }}</span><span class="open-now">🟢 Open</span></li>
+            <li>
+              <span>{{ r['name'] }}<small>{{ r['cuisine'] }}</small></span>
+              <!-- 24:00 look weird so just say 24h -->
+              <span class="till">{% if r['close_time'] == '24:00' %}24h{% else %}till {{ r['close_time'] }}{% endif %}</span>
+            </li>
           {% else %}
             <li>Everything closed now 😭</li>
           {% endfor %}
         </ul>
+        {% if open_now|length > 5 %}
+          <p class="more-open">and {{ open_now|length - 5 }} more open</p>
+        {% endif %}
       </div>
 
-      <div class="dash-card">
+      <!-- dashed box = empty on purpose, not broken -->
+      <div class="dash-card dash-empty">
         <h2>Top rated</h2>
         <!-- leave this empty for now, top_rated still pass in from the route if want put back -->
         <ol class="dash-list"></ol>
