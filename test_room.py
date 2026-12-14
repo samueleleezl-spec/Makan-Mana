@@ -41,12 +41,12 @@ def play_bracket(c, code, keep):
     # gives back the places it picked
     picked = []
     while True:
-        r = c.get(f"/room/{code}/play")
+        r = c.get(f"/room/{code}/1v1")
         if r.status_code == 302:  # bracket done, sent back to the room
             return picked
         left, right = [int(x) for x in re.findall(rb'name="winner_id" value="(\d+)"', r.data)]
         pick = left if (not keep or left in keep) else right
-        c.post(f"/room/{code}/play", data={"winner_id": pick})
+        c.post(f"/room/{code}/1v1", data={"winner_id": pick})
         picked.append(pick)
 
 
@@ -108,8 +108,8 @@ r = bala.get(f"/room/{code}")
 assert b"1 / 2 done" in r.data, "live progress"
 
 # tapping a place thats not in ur duel doesnt count
-r = bala.get(f"/room/{code}/play")
-bala.post(f"/room/{code}/play", data={"winner_id": 99999})
+r = bala.get(f"/room/{code}/1v1")
+bala.post(f"/room/{code}/1v1", data={"winner_id": 99999})
 assert query("SELECT count(*) FROM duel WHERE user_id = 2")[0][0] == 0
 
 # bala picks the right one every time except when deck[0] shows up
@@ -119,14 +119,14 @@ assert picked[-1] == deck[0]["id"]
 assert query("SELECT count(*) FROM duel")[0][0] == 14
 assert all(m["done"] for m in query("SELECT * FROM room_member"))
 
-# elo: deck[0] won 6 duels so its above 1000 everywhere. everyone, personal, group
+# elo: deck[0] won 6 duels so its above 1000 for everyone and personal
+# (no group elo anymore, lees bracket only does those 2)
 fav = deck[0]["id"]
 assert query("SELECT rating FROM restaurant_rating WHERE restaurant_id = ?", (fav,))[0][0] > 1050
 assert query("SELECT rating FROM personal_rating WHERE user_id = 1 AND restaurant_id = ?", (fav,))[0][0] > 1000
-assert query("SELECT rating FROM group_rating WHERE restaurant_id = ?", (fav,))[0][0] > 1050
 
 # done ppl cant play again (would count the elo twice)
-assert ali.get(f"/room/{code}/play").status_code == 302
+assert ali.get(f"/room/{code}/1v1").status_code == 302
 
 # only the host can end it, then everyone sees the same winner
 bala.post(f"/room/{code}/finish")
@@ -137,15 +137,18 @@ assert b"picked" in r.data
 assert f"<h1>{escape(deck[0]['name'])}</h1>".encode() in r.data
 assert b"ali" in r.data and b"bala" in r.data, "everyones own pick shows"
 
-# play again = same room, round 2, everyone not done anymore, group elo kept
+# play again = same room, round 2, everyone not done anymore
 r = ali.post(f"/room/{code}/again", follow_redirects=True)
-assert b"round 2" in r.data and b"faves" in r.data
+assert b"round 2" in r.data
 assert query("SELECT round, status FROM room")[0][:] == (2, "waiting")
 assert not any(m["done"] for m in query("SELECT * FROM room_member"))
 ali.post(f"/room/{code}/start")
 assert query("SELECT count(*) FROM room_place WHERE round = 2")[0][0] == 8
-# group fav from round 1 is the top seed now (position 0)
-assert query("SELECT restaurant_id FROM room_place WHERE round = 2 AND position = 0")[0][0] == fav
+# the fav from round 1 has the best elo for both of them, so its in the
+# top 4 and always makes it into round 2 (spots get shuffled now, so not
+# checking which spot)
+round2 = [row[0] for row in query("SELECT restaurant_id FROM room_place WHERE round = 2")]
+assert fav in round2
 
 # named rooms show up in ur rooms
 ali.post("/room/new", data={"name": "the boys"})
