@@ -31,6 +31,9 @@
       {% if room['halal_only'] %}<span class="chip chip-green">halal only</span>
       {% else %}<span class="chip">halal or not</span>{% endif %}
       <span class="chip">{{ room['budget'] or "any budget" }}</span>
+      {# the timer. counts down while the bracket is going #}
+      {% if mins_left %}<span class="chip chip-timer">&#9201; {{ mins_left }} min left</span>
+      {% elif room['time_limit'] %}<span class="chip">&#9201; {{ room['time_limit'] }} min limit</span>{% endif %}
     </div>
   </div>
 

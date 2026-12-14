@@ -85,6 +85,7 @@ select{width:100%;padding:13px 14px;font:400 1rem var(--body);color:var(--ink);b
 .chip{padding:5px 10px;border-radius:99px;background:var(--sand);font-size:.78rem;font-weight:700}
 .chip-green{background:#DDF3E8;color:var(--green)}
 .chip-muted{color:var(--muted);font-weight:500}
+.chip-timer{background:var(--yellow)}
 .pick-cta{font-weight:700;color:var(--red);font-size:.9rem}
 .or{align-self:center;display:grid;place-items:center;width:46px;height:46px;border-radius:50%;background:var(--ink);color:#fff;font:800 .9rem var(--display)}
 .maps{margin-top:18px}

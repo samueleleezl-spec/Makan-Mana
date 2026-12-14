@@ -19,6 +19,15 @@
       {% endfor %}
     </select>
 
+    <label for="time_limit">Time limit</label>
+    <select id="time_limit" name="time_limit">
+      <option value="">No limit</option>
+      {% for mins in time_limits %}
+        <option value="{{ mins }}">{{ mins }} min</option>
+      {% endfor %}
+    </select>
+    <p class="hint">starts when u press start. times up = voting closes, even if someone didnt finish</p>
+
     <button class="btn btn-solid full" type="submit">Make the room</button>
   </form>
 

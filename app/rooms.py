@@ -1,6 +1,7 @@
 """group decide room. host makes a room, sends the code to the gc,
 everyone joins, then everyone does a bracket: 2 places at a time, tap
 the one u want, winner goes to the next stage till the final"""
+import math
 import random
 
 from flask import (
@@ -16,6 +17,8 @@ bp = Blueprint("room", __name__, url_prefix="/room")
 
 # no 0/O or 1/I so nobody types the code wrong
 CODE_LETTERS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
+# the time limits the host can pick, in minutes
+TIME_LIMITS = (5, 10, 15, 30)
 
 
 def get_room(code):
@@ -55,7 +58,9 @@ def index():
         " WHERE room_member.user_id = ? ORDER BY room.id DESC",
         (g.user["id"],),
     ).fetchall()
-    return render_template("room/index.html", prices=prices, my_rooms=my_rooms)
+    return render_template(
+        "room/index.html", prices=prices, my_rooms=my_rooms, time_limits=TIME_LIMITS
+    )
 
 
 @bp.route("/new", methods=("POST",))
@@ -75,9 +80,14 @@ def new():
     budget = request.form.get("budget") or None  # "" = any
     # optional, like "the boys" or "fyp group". [:40] so nobody pastes an essay
     name = request.form.get("name", "").strip()[:40] or None
+    # only the times in the dropdown count, anything else = no limit
+    time_limit = request.form.get("time_limit", type=int)
+    if time_limit not in TIME_LIMITS:
+        time_limit = None
     cur = db.execute(
-        "INSERT INTO room (code, name, host_id, halal_only, budget) VALUES (?, ?, ?, ?, ?)",
-        (code, name, g.user["id"], halal_only, budget),
+        "INSERT INTO room (code, name, host_id, halal_only, budget, time_limit)"
+        " VALUES (?, ?, ?, ?, ?, ?)",
+        (code, name, g.user["id"], halal_only, budget, time_limit),
     )
     # host is in the room too
     db.execute(
@@ -182,8 +192,10 @@ def again(code):
     room = get_room(code)
     if room["host_id"] == g.user["id"] and room["status"] == "done":
         db = get_db()
+        # closes_at back to NULL so the timer starts again next round
         db.execute(
-            "UPDATE room SET status = 'waiting', round = round + 1 WHERE id = ?",
+            "UPDATE room SET status = 'waiting', round = round + 1, closes_at = NULL"
+            " WHERE id = ?",
             (room["id"],),
         )
         db.execute("UPDATE room_member SET done = 0 WHERE room_id = ?", (room["id"],))
@@ -195,9 +207,35 @@ def again(code):
 @login_required
 def show(code):
     room = get_room(code)
+    db = get_db()
+
+    # time limit. lees start() sends everyone here right after the bracket
+    # starts, so the 1st time we see it going = start the timer.
+    # shortcut: the room only closes when someone opens the lobby, but the
+    # ppl who are done sit here and it reloads every 10 sec, so its fine
+    mins_left = None
+    if room["status"] == "swiping" and room["time_limit"]:
+        if room["closes_at"] is None:
+            db.execute(
+                "UPDATE room SET closes_at = datetime('now', ?) WHERE id = ?",
+                (f"+{room['time_limit']} minutes", room["id"]),
+            )
+            db.commit()
+        # julianday = time in days, so * 86400 = seconds till it closes
+        secs_left = db.execute(
+            "SELECT (julianday(closes_at) - julianday('now')) * 86400 FROM room WHERE id = ?",
+            (room["id"],),
+        ).fetchone()[0]
+        if secs_left <= 0:
+            db.execute("UPDATE room SET status = 'done' WHERE id = ?", (room["id"],))
+            db.commit()
+            flash("times up! voting closed")
+            return redirect(url_for("room.results", code=room["code"]))
+        mins_left = math.ceil(secs_left / 60)
+
     if room["status"] == "done":
         return redirect(url_for("room.results", code=room["code"]))
-    members = get_db().execute(
+    members = db.execute(
         "SELECT user.id, user.display_name, room_member.done FROM room_member"
         " JOIN user ON user.id = room_member.user_id"
         " WHERE room_member.room_id = ? ORDER BY user.display_name",
@@ -213,6 +251,7 @@ def show(code):
         is_host=room["host_id"] == g.user["id"],
         me_done=me_done,
         done_count=sum(m["done"] for m in members),
+        mins_left=mins_left,
     )
 
 

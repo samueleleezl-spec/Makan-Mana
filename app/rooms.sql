@@ -28,7 +28,11 @@ CREATE TABLE IF NOT EXISTS room (
   budget      TEXT,
   status      TEXT NOT NULL DEFAULT 'waiting',
   round       INTEGER NOT NULL DEFAULT 1,
-  created_at  TEXT NOT NULL DEFAULT (datetime('now'))
+  created_at  TEXT NOT NULL DEFAULT (datetime('now')),
+  -- time limit in minutes, NULL = no limit. closes_at = when voting
+  -- closes, set when the bracket starts (start time + time_limit)
+  time_limit  INTEGER,
+  closes_at   TEXT
 );
 
 -- whos in which room. done = finished swiping the deck
