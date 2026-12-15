@@ -191,9 +191,14 @@ def get_duel(room, user_id):
     }
 
 
-def save_pick(room, user_id, winner):
-    """saves who won this 1v1 and updates the elo. winner = restaurant id"""
-    duel = next_duel(get_bracket(room), get_picks(room, user_id))
+def save_pick(room, user_id, winner, number=None):
+    """saves who won this 1v1 and updates the elo. winner = restaurant id,
+    number = which 1v1 they tapped on (1, 2, 3...)"""
+    picks = get_picks(room, user_id)
+    # a double click = the 2nd click is for a 1v1 they already finished
+    if number is not None and number != len(picks) + 1:
+        return
+    duel = next_duel(get_bracket(room), picks)
     if duel is None:
         return
     left, right, _ = duel
