@@ -1,13 +1,18 @@
+"""the voting engine (lee's part). only python: no pages, no html.
+
+rooms.py imports this file and calls these 5:
+  start_bracket(room)               picks + saves the restaurants
+  get_duel(room, user_id)           the 2 restaurants to show next
+  save_pick(room, user_id, winner)  saves a pick + updates the elo
+  get_ranking(room)                 the group ranking, winner first
+  get_own_pick(room, user_id)       who won this person's final
+"""
 import random
 
-from flask import flash, g, redirect, render_template, request, url_for
-
-from .auth import login_required
 from .db import get_db
 from .elo import STARTING_RATING
 from .pick import matches
 from .ratings import get_personal_ratings, get_ratings, save_match
-from .rooms import bp, get_room
 
 # The name of each stage
 STAGE_NAMES = {8: "round 1", 4: "semi final", 2: "final"}
@@ -159,127 +164,81 @@ def next_duel(bracket, picks):
     return None  # all duels picked
 
 
-# ---------- the pages ----------
+# ---------- what rooms.py calls ----------
 
-@bp.route("/<code>/start", methods=("POST",))
-@login_required
-def start(code):
-    room = get_room(code)
-    if room["host_id"] != g.user["id"] or room["status"] != "waiting":
-        flash("only the host can start, and only once")
-        return redirect(url_for("room.show", code=room["code"]))
+def start_bracket(room):
+    """picks the restaurants and saves them as this round's bracket.
+    gives back how many got in: 8, 4, 2, 1 or 0.
 
+    no commit here: rooms.py changes the room's status right after, then
+    commits, so both get saved together or not at all"""
     bracket = choose_restaurants(room)
-    if not bracket:
-        flash("no places match ur filters, make a new room with less")
-        return redirect(url_for("room.show", code=room["code"]))
-
-    # save the bracket. position = its spot in the bracket (0, 1, 2...)
-    db = get_db()
     for position, restaurant in enumerate(bracket):
-        db.execute(
+        get_db().execute(
             "INSERT INTO room_place (room_id, round, restaurant_id, position)"
             " VALUES (?, ?, ?, ?)",
             (room["id"], room["round"], restaurant["id"], position),
         )
-
-    # only 1 restaurant = it wins, skip straight to the results
-    if len(bracket) == 1:
-        db.execute("UPDATE room SET status = 'done' WHERE id = ?", (room["id"],))
-        db.commit()
-        return redirect(url_for("room.results", code=room["code"]))
-
-    # 'swiping' = the bracket is going (that's the name zarif's lobby uses)
-    db.execute("UPDATE room SET status = 'swiping' WHERE id = ?", (room["id"],))
-    db.commit()
-    return redirect(url_for("room.show", code=room["code"]))
+    return len(bracket)
 
 
-# python names can't start with a number, so the function is one_v_one.
-# endpoint="play" keeps flask's name for it as "room.play", which is what
-# zarif's lobby button links to
-@bp.route("/<code>/1v1", methods=("GET", "POST"), endpoint="play")
-@login_required
-def one_v_one(code):
-    room = get_room(code)
-    db = get_db()
-
-    # only ppl in the room who haven't finished, while the bracket is going
-    member = db.execute(
-        "SELECT * FROM room_member WHERE room_id = ? AND user_id = ?",
-        (room["id"], g.user["id"]),
-    ).fetchone()
-    if member is None or member["done"] or room["status"] != "swiping":
-        return redirect(url_for("room.show", code=room["code"]))
-
+def get_duel(room, user_id):
+    """this person's next duel, or None if their bracket is finished"""
     bracket = get_bracket(room)
-    picks = get_picks(room, g.user["id"])
+    picks = get_picks(room, user_id)
     duel = next_duel(bracket, picks)
-
-    # finished = mark them done and send them back to the lobby
     if duel is None:
-        db.execute(
-            "UPDATE room_member SET done = 1 WHERE room_id = ? AND user_id = ?",
-            (room["id"], g.user["id"]),
-        )
-        db.commit()
-        return redirect(url_for("room.show", code=room["code"]))
+        return None
 
     left, right, stage_size = duel
-
-    # they clicked a restaurant
-    if request.method == "POST":
-        winner = request.form.get("winner_id", type=int)
-        # only count it if it's 1 of the 2 in their duel
-        if winner in (left, right):
-            loser = right if winner == left else left
-            # OR IGNORE = if they double click, the 2nd click is ignored
-            # (the database only allows each restaurant to lose once)
-            saved = db.execute(
-                "INSERT OR IGNORE INTO duel (room_id, round, user_id, winner_id, loser_id)"
-                " VALUES (?, ?, ?, ?, ?)",
-                (room["id"], room["round"], g.user["id"], winner, loser),
-            )
-            db.commit()
-            if saved.rowcount == 1:  # 1 = it really got saved
-                elo_before = get_ratings()
-                save_match(winner, loser, user_id=g.user["id"])  # update the elo
-                elo_after = get_ratings()
-                save_match_history(room, g.user["id"], winner, loser, elo_before, elo_after)
-        # reload the page, so refreshing it doesn't send the pick again
-        return redirect(url_for("room.play", code=room["code"]))
-
     restaurants = get_restaurants()
-    return render_template(
-        "room/1v1.html",
-        room=room,
-        pair=[restaurants[left], restaurants[right]],
-        stage=STAGE_NAMES[stage_size],
-        duel_number=len(picks) + 1,
-        total_duels=len(bracket) - 1,  # 8 restaurants = 7 duels
-    )
+    return {
+        "pair": [restaurants[left], restaurants[right]],
+        "stage": STAGE_NAMES[stage_size],
+        "number": len(picks) + 1,
+        "total": len(bracket) - 1,  # 8 restaurants = 7 duels
+    }
 
 
-@bp.route("/<code>/results")
-@login_required
-def results(code):
-    room = get_room(code)
-    if room["status"] != "done":
-        return redirect(url_for("room.show", code=room["code"]))
+def save_pick(room, user_id, winner):
+    """saves who won this 1v1 and updates the elo. winner = restaurant id"""
+    duel = next_duel(get_bracket(room), get_picks(room, user_id))
+    if duel is None:
+        return
+    left, right, _ = duel
+    # only count it if it's 1 of the 2 in their duel
+    if winner not in (left, right):
+        return
+    loser = right if winner == left else left
 
     db = get_db()
+    # OR IGNORE = if they double click, the 2nd click is ignored
+    # (the database only allows each restaurant to lose once)
+    saved = db.execute(
+        "INSERT OR IGNORE INTO duel (room_id, round, user_id, winner_id, loser_id)"
+        " VALUES (?, ?, ?, ?, ?)",
+        (room["id"], room["round"], user_id, winner, loser),
+    )
+    db.commit()
+    if saved.rowcount == 1:  # 1 = it really got saved
+        elo_before = get_ratings()
+        save_match(winner, loser, user_id=user_id)  # update the elo
+        elo_after = get_ratings()
+        save_match_history(room, user_id, winner, loser, elo_before, elo_after)
+
+
+def get_ranking(room):
+    """every restaurant in the bracket with its "wins" and "rating", the
+    group's winner first. 1 pick = 1 win"""
     restaurants = get_restaurants()
     global_elo = get_ratings()
-
-    # every winner from every duel in this room, e.g. [3, 3, 7, 3, 12...]
     all_winners = [
-        row["winner_id"] for row in db.execute(
+        row["winner_id"] for row in get_db().execute(
             "SELECT winner_id FROM duel WHERE room_id = ? AND round = ?",
             (room["id"], room["round"]),
         )
     ]
 
-    # the group ranking: each restaurant + how many duels it won
     ranking = []
     for restaurant_id in get_bracket(room):
         place = dict(restaurants[restaurant_id])  # a copy we can add to
@@ -288,26 +247,13 @@ def results(code):
         ranking.append(place)
     # most wins first. if it's a tie, the higher global elo goes first
     ranking.sort(key=lambda place: (place["wins"], place["rating"]), reverse=True)
+    return ranking
 
-    # everyone's own pick = the last restaurant they picked (their final)
-    members = db.execute(
-        "SELECT user.id, user.display_name, room_member.done FROM room_member"
-        " JOIN user ON user.id = room_member.user_id"
-        " WHERE room_member.room_id = ? ORDER BY room_member.rowid",
-        (room["id"],),
-    ).fetchall()
-    own_picks = []
-    for member in members:
-        picks = get_picks(room, member["id"])
-        if member["done"] and picks:
-            own_picks.append({"name": member["display_name"], "pick": restaurants[picks[-1]]["name"]})
 
-    return render_template(
-        "room/results.html",
-        room=room,
-        winner=ranking[0],
-        ranking=ranking,
-        own_picks=own_picks,
-        is_host=room["host_id"] == g.user["id"],
-        is_member=g.user["id"] in [member["id"] for member in members],
-    )
+def get_own_pick(room, user_id):
+    """the name of the restaurant that won this person's final (their last
+    pick), or None if they haven't picked anything"""
+    picks = get_picks(room, user_id)
+    if not picks:
+        return None
+    return get_restaurants()[picks[-1]]["name"]
