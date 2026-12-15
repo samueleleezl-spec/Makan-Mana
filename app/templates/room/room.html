@@ -9,6 +9,16 @@
 {# lobby layout off quizlet (big join code) + playstation party (ppl list
    with an owner tag) on mobbin #}
 <div class="lobby">
+  {# big timer in the middle, layout off atoms + open on mobbin.
+     the server gives the seconds left, css counts it down every second
+     (see .timer in style.css), and the 10 sec reload keeps it in sync #}
+  {% if secs_left %}
+    <div class="card timer-card">
+      <span class="sub">time left to vote</span>
+      <span class="timer" style="--secs: {{ secs_left }}">{{ "%d:%02d" % (secs_left // 60, secs_left % 60) }}</span>
+    </div>
+  {% endif %}
+
   <div class="card">
     <p class="sub">{{ room['name'] or "group room" }} &middot; round {{ room['round'] }}</p>
 
@@ -31,6 +41,7 @@
       {% if room['halal_only'] %}<span class="chip chip-green">halal only</span>
       {% else %}<span class="chip">halal or not</span>{% endif %}
       <span class="chip">{{ room['budget'] or "any budget" }}</span>
+      {% if room['time_limit'] and not secs_left %}<span class="chip">&#9201; {{ room['time_limit'] }} min limit</span>{% endif %}
     </div>
   </div>
 
@@ -60,13 +71,6 @@
     </ul>
     {% if room['status'] == 'waiting' and members|length == 1 %}
       <p class="empty">just u rn &#128064; send the code to the gc</p>
-    {% endif %}
-
-    {% if faves %}
-      <p class="sub">ur groups faves so far</p>
-      <ol class="faves">
-        {% for f in faves %}<li>{{ f['name'] }}<span>{{ f['rating'] }} elo</span></li>{% endfor %}
-      </ol>
     {% endif %}
 
     {% if room['status'] == 'waiting' %}

@@ -39,8 +39,9 @@ input:focus{border-color:var(--ink)}
 
 .flash{max-width:420px;margin:0 auto 16px;padding:12px 16px;background:var(--yellow);border-radius:12px;font-weight:700;font-size:.92rem}
 
+/* the info list on the account page (auth/me.html) */
 .facts{margin-top:18px;border-top:1px solid var(--line)}
-.facts li{display:flex;justify-content:space-between;padding:11px 0;border-bottom:1px solid var(--line);font-size:.92rem}
+.facts li{display:flex;justify-content:space-between;gap:16px;padding:11px 0;border-bottom:1px solid var(--line);font-size:.92rem;text-align:right}
 .facts span{color:var(--muted)}
 
 /* decide for me form. checkbox would go full width bc of the input rule above */
@@ -48,15 +49,10 @@ select{width:100%;padding:13px 14px;font:400 1rem var(--body);color:var(--ink);b
 .check{display:flex;align-items:center;gap:10px}
 .check input{width:auto}
 
-/* the 2 picks page. side by side, not on top of each other, so u see both
-   without scrolling (on top = lazy ppl only ever see the first one) */
-.pair{width:100%;max-width:820px;display:grid;grid-template-columns:1fr auto 1fr;gap:14px;align-items:start}
-.pair.solo{grid-template-columns:1fr;max-width:420px}
-.pair > form, .pair > a{grid-column:1 / -1}
-.pair > form .full{margin-top:8px}
-.vs{text-align:center;font-family:var(--display);font-weight:800;font-size:1.5rem;color:var(--red);align-self:center}
+/* a few cards on top of each other (the rooms page: make + join + ur rooms) */
+.stack{width:100%;max-width:420px;display:grid;gap:14px}
+.stack > form .full{margin-top:8px}
 
-/* phones: still side by side, just squished */
 @media (max-width:600px){
   /* nav buttons were going off the side of the screen */
   .nav{padding:10px 12px;gap:8px}
@@ -65,14 +61,11 @@ select{width:100%;padding:13px 14px;font:400 1rem var(--body);color:var(--ink);b
   .auth{gap:6px}
   .auth .btn-sm{padding:8px 11px;font-size:.78rem}
   main{padding:24px 10px}
-  .pair{gap:6px}
-  .pair .card{padding:16px 12px}
-  .pair h1{font-size:1.1rem}
-  .pair .facts li{flex-direction:column;gap:0;text-align:left;font-size:.8rem;padding:7px 0}
-  .pair .btn{padding:12px 8px;font-size:.88rem}
-  .vs{font-size:1rem}
+  .stack{gap:6px}
+  .stack .card{padding:16px 12px}
+  .stack h1{font-size:1.1rem}
+  .stack .btn{padding:12px 8px;font-size:.88rem}
 }
-.facts li{gap:16px;text-align:right}
 
 /* bracket page. looked at beli + nba "which do u prefer" screens on mobbin:
    whole card is the button, short chips instead of a long list, OR in the
@@ -92,6 +85,20 @@ select{width:100%;padding:13px 14px;font:400 1rem var(--body);color:var(--ink);b
 .chip{padding:5px 10px;border-radius:99px;background:var(--sand);font-size:.78rem;font-weight:700}
 .chip-green{background:#DDF3E8;color:var(--green)}
 .chip-muted{color:var(--muted);font-weight:500}
+/* the room timer. --t is a whole number that the animation counts down
+   from --secs to 0, 1 per second. --m = minutes (rounding (t-30)/60 is the
+   same as rounding down t/60), and the seconds are whats left over.
+   counter() is how css prints a number, so the text ticks with no js */
+@property --t{syntax:"<integer>";inherits:false;initial-value:0}
+@property --m{syntax:"<integer>";inherits:false;initial-value:0}
+@keyframes countdown{from{--t:var(--secs)}to{--t:0}}
+.timer-card{text-align:center}
+.timer{display:block;font-size:0;
+  animation:countdown calc(var(--secs) * 1s) linear forwards;
+  --m:calc((var(--t) - 30) / 60);
+  counter-reset:m var(--m) s calc(var(--t) - var(--m) * 60)}
+.timer::after{content:counter(m) ":" counter(s, decimal-leading-zero);
+  font:800 4.5rem/1.1 var(--display);color:var(--red);font-variant-numeric:tabular-nums}
 .pick-cta{font-weight:700;color:var(--red);font-size:.9rem}
 .or{align-self:center;display:grid;place-items:center;width:46px;height:46px;border-radius:50%;background:var(--ink);color:#fff;font:800 .9rem var(--display)}
 .maps{margin-top:18px}
@@ -114,9 +121,6 @@ select{width:100%;padding:13px 14px;font:400 1rem var(--body);color:var(--ink);b
 .bar span{display:block;height:100%;border-radius:99px;background:var(--green)}
 .bar-label{margin:6px 0 10px;font-weight:700;font-size:.9rem}
 .empty{padding:14px 0 4px;text-align:center;color:var(--muted)}
-.faves{margin:6px 0 0 18px}
-.faves li{display:flex;justify-content:space-between;padding:6px 0;font-weight:700}
-.faves span{flex:none;margin-left:10px;color:var(--muted);font-weight:500;font-size:.85rem}
 
 /* results. red winner card on top, then poll bars like commons/runna */
 .winner{background:var(--red);border-color:var(--red);color:#fff}
