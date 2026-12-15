@@ -48,6 +48,46 @@ def get_picks(room, user_id):
     return [row["winner_id"] for row in rows]
 
 
+# ---------- match history ----------
+
+# 1 row for every 1v1 anyone plays: who picked, the winner, the loser and
+# both places' global elo before + after. IF NOT EXISTS = made the 1st
+# time it's needed, never wiped
+MATCH_HISTORY_TABLE = """
+CREATE TABLE IF NOT EXISTS match_history (
+  id             INTEGER PRIMARY KEY,
+  room_id        INTEGER NOT NULL,
+  round          INTEGER NOT NULL,
+  user_id        INTEGER NOT NULL,
+  winner_id      INTEGER NOT NULL,
+  loser_id       INTEGER NOT NULL,
+  winner_before  INTEGER NOT NULL,
+  winner_after   INTEGER NOT NULL,
+  loser_before   INTEGER NOT NULL,
+  loser_after    INTEGER NOT NULL,
+  played_at      TEXT NOT NULL DEFAULT (datetime('now'))
+)
+"""
+
+
+def save_match_history(room, user_id, winner, loser, elo_before, elo_after):
+    """saves 1 row in match_history for this 1v1. elo_before / elo_after =
+    the global elo of every place, from just before and just after the pick"""
+    db = get_db()
+    db.execute(MATCH_HISTORY_TABLE)
+    db.execute(
+        "INSERT INTO match_history (room_id, round, user_id, winner_id, loser_id,"
+        " winner_before, winner_after, loser_before, loser_after)"
+        " VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
+        (
+            room["id"], room["round"], user_id, winner, loser,
+            elo_before.get(winner, STARTING_RATING), elo_after[winner],
+            elo_before.get(loser, STARTING_RATING), elo_after[loser],
+        ),
+    )
+    db.commit()
+
+
 # ---------- picking the restaurants ----------
 
 def choose_restaurants(room):
@@ -202,7 +242,10 @@ def one_v_one(code):
             )
             db.commit()
             if saved.rowcount == 1:  # 1 = it really got saved
+                elo_before = get_ratings()
                 save_match(winner, loser, user_id=g.user["id"])  # update the elo
+                elo_after = get_ratings()
+                save_match_history(room, g.user["id"], winner, loser, elo_before, elo_after)
         # reload the page, so refreshing it doesn't send the pick again
         return redirect(url_for("room.play", code=room["code"]))
 
