@@ -2,17 +2,15 @@
 {% block title %}Ur bracket &middot; Makan Mana{% endblock %}
 {% block content %}
 <div class="duel">
-  {# e.g. "semi final · 5 / 7" #}
-  <p class="stage">{{ stage }} &middot; {{ duel_number }} / {{ total_duels }}</p>
-
-  {# progress bar: 1 piece per duel, red = done #}
+  <p class="stage">{{ stage }} &middot; {{ tap }} / {{ taps }}</p>
+  {# little bar on top, 1 piece per duel, filled = done #}
   <div class="steps">
-    {% for i in range(total_duels) %}<span class="{{ 'on' if i < duel_number }}"></span>{% endfor %}
+    {% for i in range(taps) %}<span class="{{ 'on' if i < tap }}"></span>{% endfor %}
   </div>
-
   <h1 class="duel-q">which one hits rn?</h1>
 
-  {# each card is a button. clicking it sends that restaurant's id #}
+  {# 1 form, 2 buttons. the whole card is the button so its easy to tap
+     on a phone. only the one u press gets sent #}
   <form class="duel-pair" method="post">
     {% for place in pair %}
       <button class="pick" type="submit" name="winner_id" value="{{ place['id'] }}">
@@ -21,11 +19,11 @@
         {% include "_chips.html" %}
         <span class="pick-cta">tap to pick</span>
       </button>
-      {% if loop.first %}<span class="or">OR</span>{% endif %}
+      {% if not loop.last %}<span class="or">OR</span>{% endif %}
     {% endfor %}
   </form>
 
-  {# maps links go under the cards (a link can't be inside a button) #}
+  {# maps links under the cards, not inside, bc u cant put a link in a button #}
   <p class="hint center maps">
     {% for place in pair if place['map_link'] %}
       <a href="{{ place['map_link'] }}" target="_blank" rel="noopener">{{ place['name'] }} on maps</a>{% if not loop.last %} &middot; {% endif %}

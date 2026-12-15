@@ -8,6 +8,7 @@ from flask import (
     Blueprint, abort, flash, g, redirect, render_template, request, url_for
 )
 
+from . import bracket  # lees voting engine
 from .auth import login_required
 from .db import get_db
 from .pick import smart_pick
@@ -146,6 +147,98 @@ def leave(code):
     return redirect(url_for("room.index"))
 
 
+@bp.route("/<code>/start", methods=("POST",))
+@login_required
+def start(code):
+    room = get_room(code)
+    if room["host_id"] != g.user["id"] or room["status"] != "waiting":
+        flash("only the host can start, and only once")
+        return redirect(url_for("room.show", code=room["code"]))
+
+    places = bracket.start_bracket(room)
+    if places == 0:
+        flash("no places match ur filters, make a new room with less")
+        return redirect(url_for("room.show", code=room["code"]))
+
+    # only 1 place = nothing to vote on, straight to the results
+    if places == 1:
+        flash("only 1 place matched ur filters, so this is it")
+    status = "done" if places == 1 else "swiping"
+    db = get_db()
+    db.execute("UPDATE room SET status = ? WHERE id = ?", (status, room["id"]))
+    db.commit()
+    return redirect(url_for("room.show", code=room["code"]))
+
+
+@bp.route("/<code>/1v1", methods=("GET", "POST"))
+@login_required
+def play(code):
+    room = get_room(code)
+    db = get_db()
+    member = db.execute(
+        "SELECT * FROM room_member WHERE room_id = ? AND user_id = ?",
+        (room["id"], g.user["id"]),
+    ).fetchone()
+    if member is None or member["done"] or room["status"] != "swiping":
+        return redirect(url_for("room.show", code=room["code"]))
+
+    if request.method == "POST":
+        bracket.save_pick(room, g.user["id"], request.form.get("winner_id", type=int))
+        # back with GET so refreshing the page doesnt pick again
+        return redirect(url_for("room.play", code=room["code"]))
+
+    duel = bracket.get_duel(room, g.user["id"])
+    if duel is None:
+        # bracket finished
+        db.execute(
+            "UPDATE room_member SET done = 1 WHERE room_id = ? AND user_id = ?",
+            (room["id"], g.user["id"]),
+        )
+        db.commit()
+        return redirect(url_for("room.show", code=room["code"]))
+
+    return render_template(
+        "room/1v1.html",
+        room=room,
+        pair=duel["pair"],
+        stage=duel["stage"],
+        tap=duel["number"],
+        taps=duel["total"],
+    )
+
+
+@bp.route("/<code>/results")
+@login_required
+def results(code):
+    room = get_room(code)
+    if room["status"] != "done":
+        return redirect(url_for("room.show", code=room["code"]))
+
+    members = get_db().execute(
+        "SELECT user.id, user.display_name, room_member.done FROM room_member"
+        " JOIN user ON user.id = room_member.user_id"
+        " WHERE room_member.room_id = ? ORDER BY room_member.rowid",
+        (room["id"],),
+    ).fetchall()
+    picks = []
+    for m in members:
+        own_pick = bracket.get_own_pick(room, m["id"])
+        if m["done"] and own_pick:
+            picks.append({"display_name": m["display_name"], "name": own_pick})
+
+    places = bracket.get_ranking(room)
+    return render_template(
+        "room/results.html",
+        room=room,
+        winner=places[0],
+        places=places,
+        max_wins=places[0]["wins"],  # the longest bar, the rest are a % of it
+        picks=picks,
+        is_host=room["host_id"] == g.user["id"],
+        is_member=g.user["id"] in [m["id"] for m in members],
+    )
+
+
 @bp.route("/<code>/smartpick", methods=("POST",))
 @login_required
 def smartpick(code):
@@ -253,8 +346,3 @@ def show(code):
         done_count=sum(m["done"] for m in members),
         secs_left=secs_left,
     )
-
-
-# the bracket (start, 1v1, results) is in bracket.py (lee's part).
-# its imported down here so its pages get added to this same room blueprint
-from . import bracket  # noqa: E402,F401
