@@ -1,16 +1,3 @@
-"""the bracket for group rooms (lee's part).
-
-zarif's rooms.py makes the room (room code, join, lobby). this file does
-what happens after the host presses start:
-  1. start   = pick the restaurants for the bracket
-  2. 1v1     = everyone picks 1 of 2 restaurants until their final
-  3. results = the group ranking + everyone's own pick
-
-every pick is saved in the duel table (who picked, winner, loser) and
-updates the elo (global + that person's personal elo).
-
-these pages are added to zarif's room blueprint (bp), so his lobby buttons
-can link to them."""
 import random
 
 from flask import flash, g, redirect, render_template, request, url_for
@@ -22,7 +9,7 @@ from .pick import matches
 from .ratings import get_personal_ratings, get_ratings, save_match
 from .rooms import bp, get_room
 
-# the name of each stage, by how many restaurants are still in it
+# The name of each stage
 STAGE_NAMES = {8: "round 1", 4: "semi final", 2: "final"}
 
 
@@ -116,12 +103,6 @@ def choose_restaurants(room):
 # ---------- the bracket ----------
 
 def next_duel(bracket, picks):
-    """goes through the bracket using this person's picks so far, and gives
-    back their next duel as (left, right, restaurants left in this stage).
-    gives back None when their bracket is finished.
-
-    example with 8: round 1 = 4 duels -> 4 winners -> semi final = 2 duels
-    -> 2 winners -> final = 1 duel. so 7 picks in total."""
     stage = bracket
     picks_left = list(picks)  # a copy, so we can take picks off the front
 
