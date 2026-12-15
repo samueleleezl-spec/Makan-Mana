@@ -23,8 +23,8 @@
     {% if g.user %}
       <!-- sync button not here anymore, its in the dashboard sidebar now (admin only) -->
       <!-- decide already got in the dashboard sidebar, so this one is for going back to dashboard -->
+      <!-- group room moved to the dashboard sidebar (Rooms), same as decide -->
       <a class="btn btn-ghost btn-sm" href="{{ url_for('dashboard') }}">Dashboard</a>
-      <a class="btn btn-ghost btn-sm" href="{{ url_for('room.index') }}">Group room</a>
       <a class="btn btn-ghost btn-sm" href="{{ url_for('auth.me') }}">{{ g.user['display_name'] }}</a>
       <a class="btn btn-solid btn-sm" href="{{ url_for('auth.logout') }}">Log out</a>
     {% else %}
@@ -40,7 +40,6 @@
       <summary class="btn btn-ghost btn-sm">&#9776; Menu</summary>
       <div class="menu-links">
         <a href="{{ url_for('dashboard') }}">Dashboard</a>
-        <a href="{{ url_for('room.index') }}">Group room</a>
         <a href="{{ url_for('auth.me') }}">{{ g.user['display_name'] }}</a>
         <a class="menu-out" href="{{ url_for('auth.logout') }}">Log out</a>
       </div>

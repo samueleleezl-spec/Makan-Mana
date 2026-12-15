@@ -15,8 +15,8 @@
     <!-- icon beside every word, easier to find stuff without reading every letter (dyslexia) -->
     <a {% if page == 'dashboard' %}class="active"{% endif %} href="{{ url_for('dashboard') }}"><i class="ph ph-house" aria-hidden="true"></i>Dashboard</a>
     <a href="{{ url_for('decide.form') }}"><i class="ph ph-dice-five" aria-hidden="true"></i>Decide</a>
-    <!-- rooms not done yet so no link first -->
-    <span class="soon"><i class="ph ph-users-three" aria-hidden="true"></i>Rooms</span>
+    <!-- group rooms work now, so this one is a real link (it used to be in the top bar) -->
+    <a href="{{ url_for('room.index') }}"><i class="ph ph-users-three" aria-hidden="true"></i>Rooms</a>
     <a {% if page == 'rankings' %}class="active"{% endif %} href="{{ url_for('rankings') }}"><i class="ph ph-trophy" aria-hidden="true"></i>Rankings</a>
     <a href="{{ url_for('auth.me') }}"><i class="ph ph-user" aria-hidden="true"></i>Profile</a>
     <!-- only admin can see this one. normal ppl wont even see the button -->
