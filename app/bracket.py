@@ -1,12 +1,3 @@
-"""the voting engine (lee's part). only python: no pages, no html.
-
-rooms.py imports this file and calls these 5:
-  start_bracket(room)               picks + saves the restaurants
-  get_duel(room, user_id)           the 2 restaurants to show next
-  save_pick(room, user_id, winner)  saves a pick + updates the elo
-  get_ranking(room)                 the group ranking, winner first
-  get_own_pick(room, user_id)       who won this person's final
-"""
 import random
 
 from .db import get_db
