@@ -10,9 +10,10 @@
 </head>
 <body class="landing" id="top">
 
-<!-- YELLOW PART. top bar n the big plate both inside here -->
-<div class="hero">
-  <header class="wrap nav">
+<!-- TOP BAR. it stay on top when u scroll (position: sticky in the css).
+     must be outside of .hero, if not it will scroll away together with it -->
+<header class="nav-bar">
+  <div class="wrap nav">
     <a class="logo" href="#top"><span class="logo-mark">🍜</span>Makan Mana</a>
     <nav class="links" aria-label="Main">
       <a href="#explore">Food spots</a>
@@ -25,8 +26,11 @@
       <a href="{{ url_for('auth.login') }}">Log in</a>
       <a class="button button-dark" href="{{ url_for('auth.register') }}">Sign up</a>
     </div>
-  </header>
+  </div>
+</header>
 
+<!-- YELLOW PART, with the big plate -->
+<div class="hero">
   <section class="wrap hero-grid">
     <div class="hero-words">
       <h1>Where are we eating?</h1>
@@ -129,19 +133,45 @@
   </div>
 </section>
 
-<!-- RANKINGS. not real votes yet, just example -->
+<!-- RANKINGS. not real votes yet, just example.
+     number 1 is first here, but the css flip it so number 1 is on the right -->
 <section class="rank-part" id="rankings">
-  <div class="wrap rank-grid">
-    <div>
+  <div class="wrap">
+    <div class="rank-words">
       <h2>What MMU likes most</h2>
       <p>Every vote changes a place's score. These scores are only an example for now.</p>
     </div>
     <ol class="ranks">
-      <li>Starbees <b>777</b></li>
-      <li>Haji Tapah <b>677</b></li>
-      <li>Mcdonalds <b>667</b></li>
-      <li>Mixue <b>67</b></li>
-      <li>Ayam Gepuk <b>6</b></li>
+      <li>
+        <span class="rank-no">1</span>
+        <img src="{{ url_for('static', filename='food/malay1.webp') }}" alt="">
+        <b>Starbees</b>
+        <span>777 points</span>
+      </li>
+      <li>
+        <span class="rank-no">2</span>
+        <img src="{{ url_for('static', filename='food/malay3.jpg') }}" alt="">
+        <b>Haji Tapah</b>
+        <span>677 points</span>
+      </li>
+      <li>
+        <span class="rank-no">3</span>
+        <img src="{{ url_for('static', filename='food/western4.webp') }}" alt="">
+        <b>Mcdonalds</b>
+        <span>667 points</span>
+      </li>
+      <li>
+        <span class="rank-no">4</span>
+        <img src="{{ url_for('static', filename='food/cafe1.jpg') }}" alt="">
+        <b>Mixue</b>
+        <span>67 points</span>
+      </li>
+      <li>
+        <span class="rank-no">5</span>
+        <img src="{{ url_for('static', filename='food/plate.jpg') }}" alt="">
+        <b>Ayam Gepuk</b>
+        <span>6 points</span>
+      </li>
     </ol>
   </div>
 </section>
