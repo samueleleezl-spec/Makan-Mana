@@ -1,7 +1,9 @@
 import os
 from datetime import datetime, timedelta, timezone
 
-from flask import Flask, render_template, session, url_for
+from flask import Flask, render_template, request, session, url_for
+
+from .foods import FOODS, food_photo, get_food
 
 # Malaysia is 8 hours ahead of UTC
 MALAYSIA_TIME = timezone(timedelta(hours=8))
@@ -91,7 +93,30 @@ def create_app():
         restaurants = db.get_db().execute(
             "SELECT * FROM restaurant ORDER BY id"
         ).fetchall()
-        return render_template("home.html", restaurants=restaurants, is_open=is_open)
+
+        # numbers for the landing page: how many places open now, n how
+        # many places each food type got
+        open_count = 0
+        counts = {}
+        for food in FOODS:
+            counts[food["key"]] = 0
+        for r in restaurants:
+            if is_open(r["open_time"], r["close_time"]) == True:
+                open_count += 1
+            counts[get_food(r)["key"]] += 1
+
+        # user click a food photo = ?food=cafe in the url, so only keep the
+        # cafes. no food or a weird one = keep everything
+        total = len(restaurants)
+        food = request.args.get("food", "")
+        if food in counts:
+            restaurants = [r for r in restaurants if get_food(r)["key"] == food]
+        else:
+            food = ""
+
+        return render_template("home.html", restaurants=restaurants, is_open=is_open,
+                               foods=FOODS, food_photo=food_photo, food=food, counts=counts,
+                               open_count=open_count, total=total)
 
     from .auth import login_required
 

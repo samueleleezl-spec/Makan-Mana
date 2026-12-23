@@ -10,141 +10,140 @@
 </head>
 <body class="landing" id="top">
 
-<!-- TOP BAR -->
-<header class="wrap nav">
-  <a class="logo" href="#top"><span class="logo-mark">🍜</span>Makan Mana</a>
-  <nav class="links" aria-label="Main">
-    <a href="#explore">Food spots</a>
-    <a href="#how">How it works</a>
-    <a href="#group">Group room</a>
-    <a href="#rankings">Rankings</a>
-  </nav>
-  <!-- landing page always show log in / sign up only. opening this page log u out anyway (see home() in __init__.py) -->
-  <div class="auth">
-    <a href="{{ url_for('auth.login') }}">Log in</a>
-    <a class="button" href="{{ url_for('auth.register') }}">Sign up</a>
-  </div>
-</header>
+<!-- YELLOW PART. top bar n the big plate both inside here -->
+<div class="hero">
+  <header class="wrap nav">
+    <a class="logo" href="#top"><span class="logo-mark">🍜</span>Makan Mana</a>
+    <nav class="links" aria-label="Main">
+      <a href="#explore">Food spots</a>
+      <a href="#how">How it works</a>
+      <a href="#group">Group room</a>
+      <a href="#rankings">Rankings</a>
+    </nav>
+    <!-- landing page always show log in / sign up only. opening this page log u out anyway (see home() in __init__.py) -->
+    <div class="auth">
+      <a href="{{ url_for('auth.login') }}">Log in</a>
+      <a class="button button-dark" href="{{ url_for('auth.register') }}">Sign up</a>
+    </div>
+  </header>
 
-<main>
-
-<!-- YELLOW PART. words on the left, places that open now on the right -->
-<section class="hero">
-  <div class="wrap hero-grid">
-    <div>
+  <section class="wrap hero-grid">
+    <div class="hero-words">
       <h1>Where are we eating?</h1>
-      <p class="lead">Makan Mana helps MMU Cyberjaya students pick a place to eat, alone or with friends.</p>
+      <p>{{ total }} places around MMU Cyberjaya, and {{ open_count }} are open right now. Let us help you pick one.</p>
       <!-- need log in first, so if not log in yet it will go to the log in page -->
       <a class="button" href="{{ url_for('decide.form') }}">Decide for me</a>
       <a class="button button-white" href="{{ url_for('room.index') }}">Start a group room</a>
     </div>
-
-    <div class="open-box">
-      <h2>Open right now</h2>
-      <ul>
-        <!-- only loop the places that open now, and stop after 5 -->
-        {% for r in restaurants if is_open(r['open_time'], r['close_time']) %}
-          {% if loop.index <= 5 %}
-          <li>
-            <b>{{ r['name'] }}</b>
-            <span>{% if r['close_time'] == '24:00' %}24 hours{% else %}till {{ r['close_time'] }}{% endif %}</span>
-          </li>
-          {% endif %}
-        {% else %}
-          <li>Everything is closed right now.</li>
-        {% endfor %}
-      </ul>
+    <!-- its a normal photo, the css cut it into a circle -->
+    <div class="big-plate">
+      <img src="{{ url_for('static', filename='food/plate.jpg') }}" alt="A plate of nasi lemak with egg, chicken and sambal">
     </div>
-  </div>
-</section>
+  </section>
+</div>
+
+<main>
 
 <!-- FOOD SPOTS -->
 <section class="wrap part" id="explore">
-  <h2>Food spots around campus</h2>
-  <p>We have {{ restaurants|length }} places in the list. Click a name to see it on Google Maps.</p>
+  <h2>What do you feel like eating?</h2>
+
+  <!-- 6 round photos. click one = page reload with ?food= in the url, so the list below only show that type.
+       click the same one again = show everything -->
+  <div class="foods">
+    {% for f in foods %}
+    <a class="food {% if f.key == food %}picked{% endif %}" href="{% if f.key == food %}?{% else %}?food={{ f.key }}{% endif %}#explore">
+      <img src="{{ url_for('static', filename='food/' + f.photos[0]) }}" alt="">
+      <b>{{ f.name }}</b>
+      <span>{{ counts[f.key] }} places</span>
+    </a>
+    {% endfor %}
+  </div>
 
   <!-- how many places to show, comes from ?show= in the url. no show = 8 -->
   {% set show = request.args.get('show', 8)|int(8) %}
-  <table class="places" id="spot-list">
-    <thead>
-      <tr>
-        <th>Place</th>
-        <th>Food</th>
-        <th>Halal</th>
-        <th>Opening hours</th>
-        <th>Now</th>
-      </tr>
-    </thead>
-    <tbody>
-      <!-- [:show] = only take the first few from the list -->
-      {% for r in restaurants[:show] %}
-      <tr>
-        <td class="place-name"><a href="{{ r['map_link'] }}" target="_blank" rel="noopener">{{ r['name'] }}</a></td>
-        <td>{{ r['cuisine'] }}</td>
-        <td>{{ r['halal_status'] }}</td>
-        <td>{{ r['opening_hours'] or 'Not listed' }}</td>
-        {% set open_now = is_open(r['open_time'], r['close_time']) %}
-        {% if open_now == True %}
-          <td class="open-now">Open</td>
-        {% elif open_now == False %}
-          <td class="closed-now">Closed</td>
-        {% else %}
-          <!-- some places got weird hours so we cant tell -->
-          <td>Check hours</td>
-        {% endif %}
-      </tr>
-      {% endfor %}
-    </tbody>
-  </table>
+  <div class="spots" id="spot-list">
+    <!-- [:show] = only take the first few from the list -->
+    {% for r in restaurants[:show] %}
+    <article class="spot">
+      <!-- use the real photo if we have it (static/places), if not then the food type photo -->
+      <img src="{{ photo(r) or url_for('static', filename='food/' + food_photo(r)) }}" alt="" loading="lazy">
+      <div>
+        <h3>{{ r['name'] }}</h3>
+        <p>{{ r['cuisine'] }}{% if r['price'] %}, {{ r['price'] }}{% endif %}</p>
+        <p>{{ r['opening_hours'] or 'Hours not listed' }}</p>
+        <p class="spot-end">
+          {% set open_now = is_open(r['open_time'], r['close_time']) %}
+          {% if open_now == True %}
+            <b class="open-now">Open</b>
+          {% elif open_now == False %}
+            <b class="closed-now">Closed</b>
+          {% endif %}
+          <span>{{ r['halal_status'] }}</span>
+          <a href="{{ r['map_link'] }}" target="_blank" rel="noopener">Map</a>
+        </p>
+      </div>
+    </article>
+    {% endfor %}
+  </div>
 
-  <!-- more = reload page with 12 more places, #spot-list so it jump back here not the top -->
-  {% if restaurants|length > show %}
-    <a class="button button-white" href="?show={{ show + 12 }}#spot-list">More</a>
-  {% endif %}
-  <!-- less = back to only 8 places, only show after user click more -->
-  {% if show > 8 %}
-    <a class="button button-white" href="?show=8#spot-list">Less</a>
-  {% endif %}
+  <div class="more">
+    <!-- food={{ food }} so it remember which type u clicked -->
+    <!-- more = reload page with 12 more places, #spot-list so it jump back here not the top -->
+    {% if restaurants|length > show %}
+      <a class="button button-white" href="?food={{ food }}&show={{ show + 12 }}#spot-list">More</a>
+    {% endif %}
+    <!-- less = back to only 8 places, only show after user click more -->
+    {% if show > 8 %}
+      <a class="button button-white" href="?food={{ food }}&show=8#spot-list">Less</a>
+    {% endif %}
+    <p>Photos show the type of food, not the actual shop.</p>
+  </div>
 </section>
 
 <!-- HOW IT WORKS. alone on the left, group on the right -->
 <section class="wrap part" id="how">
-  <h2>How it works</h2>
+  <h2>Two ways to decide</h2>
   <div class="ways">
-    <div>
+    <div class="way">
+      <img src="{{ url_for('static', filename='food/asian3.webp') }}" alt="One bowl of beef noodle soup" loading="lazy">
       <h3>Eating alone</h3>
       <ol>
         <li>Choose your budget, and tick halal if you need it.</li>
         <li>We show you 2 places.</li>
-        <li>Pick the one you want. If you like neither, ask for 2 more.</li>
+        <li>Pick one, or ask for 2 more.</li>
       </ol>
-      <a href="{{ url_for('decide.form') }}">Decide for me</a>
+      <a class="button" href="{{ url_for('decide.form') }}">Decide for me</a>
     </div>
 
-    <div id="group">
+    <div class="way" id="group">
+      <img src="{{ url_for('static', filename='food/other3.webp') }}" alt="A table full of dishes to share" loading="lazy">
       <h3>Eating with friends</h3>
       <ol>
-        <li>Make a room and choose the budget and halal filter.</li>
-        <li>Send the room code to your group chat.</li>
+        <li>Make a room and send the code to your group chat.</li>
         <li>Everyone votes between 2 places at a time.</li>
         <li>The place your group likes most wins.</li>
       </ol>
-      <a href="{{ url_for('room.index') }}">Start a group room</a>
+      <a class="button" href="{{ url_for('room.index') }}">Start a group room</a>
     </div>
   </div>
 </section>
 
 <!-- RANKINGS. not real votes yet, just example -->
-<section class="wrap part" id="rankings">
-  <h2>Rankings</h2>
-  <p>Every vote changes a place's score. These scores are only an example for now.</p>
-  <ol class="ranks">
-    <li>Starbees <b>777</b></li>
-    <li>Haji Tapah <b>677</b></li>
-    <li>Mcdonalds <b>667</b></li>
-    <li>Mixue <b>67</b></li>
-    <li>Ayam Gepuk <b>6</b></li>
-  </ol>
+<section class="rank-part" id="rankings">
+  <div class="wrap rank-grid">
+    <div>
+      <h2>What MMU likes most</h2>
+      <p>Every vote changes a place's score. These scores are only an example for now.</p>
+    </div>
+    <ol class="ranks">
+      <li>Starbees <b>777</b></li>
+      <li>Haji Tapah <b>677</b></li>
+      <li>Mcdonalds <b>667</b></li>
+      <li>Mixue <b>67</b></li>
+      <li>Ayam Gepuk <b>6</b></li>
+    </ol>
+  </div>
 </section>
 
 </main>
