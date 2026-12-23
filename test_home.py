@@ -2,6 +2,7 @@
 run it with: python test_home.py
 """
 import os
+import re
 import tempfile
 
 from app import create_app
@@ -58,6 +59,12 @@ for p in places:
     assert r.status_code == 200, f"no pic for {p['name']}: {name}.jpg"
     assert r.data not in pics, f"{p['name']} uses a repeated pic"
     pics.add(r.data)
+
+# rankings: 5 different pics n all of them load
+ranks = re.findall(r'<img src="([^"]+)"', c.get("/").data.decode().split('class="ranks"')[1])
+assert len(set(ranks)) == 5
+for src in ranks:
+    assert c.get(src).status_code == 200, f"no pic: {src}"
 
 os.remove(db_path)
 print("landing page works: food types, filter, more n less, pics")

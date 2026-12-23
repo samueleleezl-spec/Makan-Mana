@@ -548,6 +548,18 @@ ZUS Coffee (node-14041650220.jpg)
   by: Petr Kratochvil
   licence: CC0 http://creativecommons.org/publicdomain/zero/1.0/deed.en
   from: https://commons.wikimedia.org/wiki/File:Croissant-Petr_Kratochvil.jpg
+Starbees, rankings (starbees.jpg)
+  photo: Nasi Lemak dengan Ayam Goreng Krispy dengan Sos chili.jpg
+  by: Meandkancil2020
+  licence: CC BY-SA 4.0 https://creativecommons.org/licenses/by-sa/4.0
+  from: https://commons.wikimedia.org/wiki/File:Nasi_Lemak_dengan_Ayam_Goreng_Krispy_dengan_Sos_chili.jpg
+
+Haji Tapah, rankings (haji-tapah.jpg)
+  photo: Nasi Kandar with Fried Chicken and Eggplant - Old Town Kopitiam Mamak AUD8 (4274115544).jpg
+  by: Alpha from Melbourne, Australia
+  licence: CC BY-SA 2.0 https://creativecommons.org/licenses/by-sa/2.0
+  from: https://commons.wikimedia.org/wiki/File:Nasi_Kandar_with_Fried_Chicken_and_Eggplant_-_Old_Town_Kopitiam_Mamak_AUD8_(4274115544).jpg
+
 
 Logos belong to their own brands and are only used to show which shop it is:
-Burger King, Chatime, Domino's, Hometown Hainan Coffee, Homst, KFC Edusphere DT, KGB Courtyard Cyberjaya, Kenangan Coffee, Luckin Coffee, Marrybrown, McCafé, McDonald's Edusphere DT, Mixue, Murni Discovery, Nasi Kandar Pelita, Padi House, San Francisco Coffee, Secret Recipe, Starbucks, Subway, Taco Bell, Tealive, The Coffee Bean & Tea Leaf, ZUS Coffee
+Ayam Gepuk Pak Gembus, Burger King, Chatime, Domino's, Hometown Hainan Coffee, Homst, KFC Edusphere DT, KGB Courtyard Cyberjaya, Kenangan Coffee, Luckin Coffee, Marrybrown, McCafé, McDonald's Edusphere DT, Mixue, Murni Discovery, Nasi Kandar Pelita, Padi House, San Francisco Coffee, Secret Recipe, Starbucks, Subway, Taco Bell, Tealive, The Coffee Bean & Tea Leaf, ZUS Coffee

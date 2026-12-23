@@ -10,6 +10,9 @@ only our own places (from soons list) use the normal id, like 1.jpg.
 new place from sync with no pic yet? the page shows a food type photo, nothing breaks.
 who took the photos: credits.txt
 
+these 3 r only for the rankings on the landing page, bc they r not in our database:
+starbees.jpg, haji-tapah.jpg, ayam-gepuk.jpg
+
 8.jpg = 10gram
 node-12672981808.jpg = Ahmad's
 node-1472136337.jpg = Al-Naz Maju
