@@ -50,5 +50,14 @@ for food in FOODS:
     found += amount
 assert found == len(places)
 
+# every place got its own pic, n no 2 places use the same one
+pics = set()
+for p in places:
+    name = (p["osm_id"] or str(p["id"])).replace("/", "-")
+    r = c.get(f"/static/places/{name}.jpg")
+    assert r.status_code == 200, f"no pic for {p['name']}: {name}.jpg"
+    assert r.data not in pics, f"{p['name']} uses a repeated pic"
+    pics.add(r.data)
+
 os.remove(db_path)
-print("landing page works: food types, filter, more n less")
+print("landing page works: food types, filter, more n less, pics")

@@ -63,9 +63,13 @@ def create_app():
     @app.template_global()
     def photo(place):
         """the pic for a place, or None if nobody added one yet.
-        pics go in app/static/places/<id>.jpg (see the README in there).
+        pics r in app/static/places (see the README in there).
         template_global = every template can use photo(place)"""
-        filename = f"places/{place['id']}.jpg"
+        # the normal id is different on every laptop after a sync, but the
+        # osm_id is always the same. so use that, only our own 20 places dont
+        # have it. "way/123" = way-123.jpg bc a file name cant have a /
+        name = place["osm_id"] or str(place["id"])
+        filename = f"places/{name.replace('/', '-')}.jpg"
         if os.path.exists(os.path.join(app.static_folder, filename)):
             return url_for("static", filename=filename)
         return None
@@ -94,28 +98,23 @@ def create_app():
             "SELECT * FROM restaurant ORDER BY id"
         ).fetchall()
 
-        # numbers for the landing page: how many places open now, n how
-        # many places each food type got
+        # number for the landing page: how many places open now
         open_count = 0
-        counts = {}
-        for food in FOODS:
-            counts[food["key"]] = 0
         for r in restaurants:
             if is_open(r["open_time"], r["close_time"]) == True:
                 open_count += 1
-            counts[get_food(r)["key"]] += 1
 
         # user click a food photo = ?food=cafe in the url, so only keep the
         # cafes. no food or a weird one = keep everything
         total = len(restaurants)
         food = request.args.get("food", "")
-        if food in counts:
+        if food in [f["key"] for f in FOODS]:
             restaurants = [r for r in restaurants if get_food(r)["key"] == food]
         else:
             food = ""
 
         return render_template("home.html", restaurants=restaurants, is_open=is_open,
-                               foods=FOODS, food_photo=food_photo, food=food, counts=counts,
+                               foods=FOODS, food_photo=food_photo, food=food,
                                open_count=open_count, total=total)
 
     from .auth import login_required

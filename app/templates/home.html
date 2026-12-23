@@ -59,7 +59,6 @@
     <a class="food {% if f.key == food %}picked{% endif %}" href="{% if f.key == food %}?{% else %}?food={{ f.key }}{% endif %}#explore">
       <img src="{{ url_for('static', filename='food/' + f.photos[0]) }}" alt="">
       <b>{{ f.name }}</b>
-      <span>{{ counts[f.key] }} places</span>
     </a>
     {% endfor %}
   </div>
@@ -101,7 +100,7 @@
     {% if show > 8 %}
       <a class="button button-white" href="?food={{ food }}&show=8#spot-list">Less</a>
     {% endif %}
-    <p>Photos show the type of food, not the actual shop.</p>
+    <p>Photos show the logo or the type of food, not the actual shop.</p>
   </div>
 </section>
 
@@ -179,7 +178,8 @@
 </main>
 
 <footer class="footer">
-  <p class="wrap">Made by MMU students, made for MMU students.</p>
+  <p class="wrap">Made by MMU students, made for MMU students.
+    <a href="{{ url_for('static', filename='places/credits.txt') }}">Photo credits</a></p>
 </footer>
 
 </body>
