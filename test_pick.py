@@ -9,7 +9,7 @@ import tempfile
 
 from app import create_app
 from app.db import get_db, init_db
-from app.pick import smart_pick
+from app.pick import count_tickets, smart_pick
 from app.ratings import get_personal_ratings, get_ratings
 
 # --- part 1: smart_pick on its own, with made up places ---
@@ -68,6 +68,14 @@ assert smart_pick(places, budget="RM999") == []
 random.seed(1)
 counts = count_shown([1], {})
 assert counts[1] < counts[2] / 2, f"recent place should show up way less: {counts}"
+
+# every 200 elo = 10x the tickets, recent = 5x less, never under 1
+assert count_tickets(places[0], [], {1: 800}) == 1
+assert count_tickets(places[0], [], {1: 1000}) == 10
+assert count_tickets(places[0], [], {1: 1100}) == 32
+assert count_tickets(places[0], [], {1: 1200}) == 100
+assert count_tickets(places[0], [1], {1: 1200}) == 20
+assert count_tickets(places[0], [1], {1: 800}) == 1
 
 # better elo = more tickets = shows up more. 1400 should beat a normal 1000
 counts = count_shown([], {2: 1400})

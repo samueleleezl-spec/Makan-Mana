@@ -1,10 +1,9 @@
 """smart pick = how the app picks 2 places for u to choose between.
 decide for me uses it, and the smart pick button in the group rooms too.
 
-its basically a raffle:
+way 1, strong tickets. its a raffle and elo decides the tickets:
   - throw out places that dont match ur filters (halal / budget)
-  - every place left gets raffle tickets based on its elo. 1000 (where
-    everyone starts) = 10 tickets, better rated = more, worse = less
+  - every 200 elo = 10x more tickets, so 800 = 1, 1000 = 10, 1200 = 100
   - places u picked recently get 5x less tickets, so they can still come
     up, just way less
   - draw the 1st place
@@ -13,7 +12,7 @@ its basically a raffle:
 """
 import random
 
-from .elo import STARTING_RATING, expected_score
+from .elo import STARTING_RATING
 
 # soons halal labels that count when u tick "halal only". he uses fixed
 # values now: "Halal", "Muslim-friendly" or "Non-halal". same as the green
@@ -27,10 +26,9 @@ def get_elo(place, ratings):
 
 
 def count_tickets(place, recent_ids, ratings):
-    # lees expected_score = the chance this place beats a 1000 place.
-    # 1000 vs 1000 = 0.5 so 10 tickets, 1200 = about 15, 800 = about 5
-    chance = expected_score(get_elo(place, ratings), STARTING_RATING)
-    tickets = round(20 * chance)
+    # every 200 elo = 10x more tickets. 800 = 1, 1000 = 10, 1200 = 100
+    difference = get_elo(place, ratings) - STARTING_RATING
+    tickets = round(10 * 10 ** (difference / 200))
     if place["id"] in recent_ids:
         tickets = tickets // 5
     if tickets < 1:
