@@ -8,15 +8,23 @@ from .elo import STARTING_RATING, play_match
 
 
 def get_ratings():
+    """everyones elo, like {restaurant id: elo}"""
     rows = get_db().execute("SELECT restaurant_id, rating FROM restaurant_rating")
-    return {row["restaurant_id"]: row["rating"] for row in rows}
+    ratings = {}
+    for row in rows:
+        ratings[row["restaurant_id"]] = row["rating"]
+    return ratings
 
 
 def get_personal_ratings(user_id):
+    """same but only what this person thinks"""
     rows = get_db().execute(
         "SELECT restaurant_id, rating FROM personal_rating WHERE user_id = ?", (user_id,)
     )
-    return {row["restaurant_id"]: row["rating"] for row in rows}
+    ratings = {}
+    for row in rows:
+        ratings[row["restaurant_id"]] = row["rating"]
+    return ratings
 
 
 def new_ratings(ratings, winner_id, loser_id):

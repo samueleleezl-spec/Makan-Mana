@@ -71,7 +71,9 @@ def new():
     # make codes until we get one nobody has. 32^6 = like a billion codes
     # so its basically always the 1st try
     while True:
-        code = "".join(random.choice(CODE_LETTERS) for _ in range(6))
+        code = ""
+        for i in range(6):
+            code += random.choice(CODE_LETTERS)
         taken = db.execute("SELECT 1 FROM room WHERE code = ?", (code,)).fetchone()
         if taken is None:
             break
@@ -160,10 +162,11 @@ def start(code):
         flash("no places match ur filters, make a new room with less")
         return redirect(url_for("room.show", code=room["code"]))
 
+    status = "swiping"
     # only 1 place = nothing to vote on, straight to the results
     if places == 1:
         flash("only 1 place matched ur filters, so this is it")
-    status = "done" if places == 1 else "swiping"
+        status = "done"
     db = get_db()
     db.execute("UPDATE room SET status = ? WHERE id = ?", (status, room["id"]))
     db.commit()
@@ -221,7 +224,10 @@ def results(code):
         (room["id"],),
     ).fetchall()
     picks = []
+    is_member = False
     for m in members:
+        if m["id"] == g.user["id"]:
+            is_member = True
         own_pick = bracket.get_own_pick(room, m["id"])
         if m["done"] and own_pick:
             picks.append({"display_name": m["display_name"], "name": own_pick})
@@ -235,7 +241,7 @@ def results(code):
         max_wins=places[0]["wins"],  # the longest bar, the rest are a % of it
         picks=picks,
         is_host=room["host_id"] == g.user["id"],
-        is_member=g.user["id"] in [m["id"] for m in members],
+        is_member=is_member,
     )
 
 
@@ -334,15 +340,24 @@ def show(code):
         " WHERE room_member.room_id = ? ORDER BY user.display_name",
         (room["id"],),
     ).fetchall()
-    member_ids = [m["id"] for m in members]
-    me_done = any(m["id"] == g.user["id"] and m["done"] for m in members)
+    # am i in this room, am i done, and how many ppl are done
+    is_member = False
+    me_done = False
+    done_count = 0
+    for m in members:
+        if m["done"]:
+            done_count += 1
+        if m["id"] == g.user["id"]:
+            is_member = True
+            if m["done"]:
+                me_done = True
     return render_template(
         "room/room.html",
         room=room,
         members=members,
-        is_member=g.user["id"] in member_ids,
+        is_member=is_member,
         is_host=room["host_id"] == g.user["id"],
         me_done=me_done,
-        done_count=sum(m["done"] for m in members),
+        done_count=done_count,
         secs_left=secs_left,
     )

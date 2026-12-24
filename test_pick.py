@@ -10,6 +10,7 @@ import tempfile
 from app import create_app
 from app.db import get_db, init_db
 from app.pick import smart_pick
+from app.ratings import get_personal_ratings, get_ratings
 
 # --- part 1: smart_pick on its own, with made up places ---
 # plain dicts work bc smart_pick only does place["id"] etc, same as db rows
@@ -21,7 +22,24 @@ places = [
     {"id": 5, "halal_status": "Not confirmed", "price": "RM20–40"},
 ]
 
-for _ in range(200):  # its random so try it a bunch of times
+def get_ids(picks):
+    """just the ids, so they are easy to compare"""
+    ids = []
+    for place in picks:
+        ids.append(place["id"])
+    return ids
+
+
+def count_shown(recent_ids, ratings):
+    """does smart_pick 5000 times and counts how often each place shows up"""
+    counts = {1: 0, 2: 0, 3: 0, 4: 0, 5: 0}
+    for i in range(5000):
+        for place in smart_pick(places, recent_ids=recent_ids, ratings=ratings):
+            counts[place["id"]] += 1
+    return counts
+
+
+for i in range(200):  # its random so try it a bunch of times
     picks = smart_pick(places)
     assert len(picks) == 2, "should give 2 places"
     assert picks[0]["id"] != picks[1]["id"], "never the same place twice"
@@ -38,7 +56,8 @@ for _ in range(200):  # its random so try it a bunch of times
         assert p["id"] not in (1, 2), "show me 2 others shouldnt repeat"
 
 # only 2 halal rm1-20 places, skipping them would leave 0, so u get them back
-assert {p["id"] for p in smart_pick(places, True, "RM1–20", skip_ids=[1, 2])} == {1, 2}
+picks = smart_pick(places, True, "RM1–20", skip_ids=[1, 2])
+assert sorted(get_ids(picks)) == [1, 2]
 
 # only 1 match = 1 place, no match = nothing
 assert len(smart_pick(places, halal_only=True, budget="RM20–40")) == 1
@@ -47,17 +66,11 @@ assert smart_pick(places, budget="RM999") == []
 # recent picks come up way less (2 tickets vs 10). seed = same "random" every
 # run so this cant fail by bad luck
 random.seed(1)
-counts = {p["id"]: 0 for p in places}
-for _ in range(5000):
-    for p in smart_pick(places, recent_ids=[1]):
-        counts[p["id"]] += 1
+counts = count_shown([1], {})
 assert counts[1] < counts[2] / 2, f"recent place should show up way less: {counts}"
 
 # better elo = more tickets = shows up more. 1400 should beat a normal 1000
-counts = {p["id"]: 0 for p in places}
-for _ in range(5000):
-    for p in smart_pick(places, ratings={2: 1400}):
-        counts[p["id"]] += 1
+counts = count_shown([], {2: 1400})
 assert counts[2] > counts[1] * 1.2, f"high elo place should show up more: {counts}"
 
 
@@ -107,10 +120,8 @@ with c.session_transaction() as s:
 # picking 7 over 8 = 7 wins an elo match. both start at 1000
 c.post("/decide/choose", data={"place_id": 7, "other_id": 8})
 with app.app_context():
-    rows = get_db().execute("SELECT * FROM restaurant_rating ORDER BY restaurant_id").fetchall()
-    assert [(r["restaurant_id"], r["rating"]) for r in rows] == [(7, 1016), (8, 984)], rows
-    mine = get_db().execute("SELECT restaurant_id, rating FROM personal_rating ORDER BY restaurant_id").fetchall()
-    assert [tuple(r) for r in mine] == [(7, 1016), (8, 984)], "personal elo too"
+    assert get_ratings() == {7: 1016, 8: 984}
+    assert get_personal_ratings(1) == {7: 1016, 8: 984}, "personal elo too"
 with c.session_transaction() as s:
     s["recent"] = [6, 5, 4, 3, 2]  # put it back for the checks below
 
@@ -125,7 +136,15 @@ with app.app_context():
 from app import decide
 seen = {}
 real_smart_pick = decide.smart_pick
-decide.smart_pick = lambda *args: seen.update(args[-1]) or real_smart_pick(*args)
+
+
+def spy(places, halal_only, budget, skip_ids, recent_ids, ratings):
+    """does the same as smart_pick, but writes down the ratings it got"""
+    seen.update(ratings)
+    return real_smart_pick(places, halal_only, budget, skip_ids, recent_ids, ratings)
+
+
+decide.smart_pick = spy
 c.post("/decide/pick", data={"budget": ""})
 decide.smart_pick = real_smart_pick
 assert seen[9] == 800, "my rating should beat everyones"

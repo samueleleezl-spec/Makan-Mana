@@ -1,5 +1,5 @@
 """smart pick = how the app picks 2 places for u to choose between.
-decide for me uses it now, the group decide room will use the same thing later.
+decide for me uses it, and the smart pick button in the group rooms too.
 
 its basically a raffle:
   - throw out places that dont match ur filters (halal / budget)
@@ -21,21 +21,32 @@ from .elo import STARTING_RATING, expected_score
 HALAL_LABELS = {"Halal", "Muslim-friendly"}
 
 
+def get_elo(place, ratings):
+    # not rated yet = 1000
+    return ratings.get(place["id"], STARTING_RATING)
+
+
 def count_tickets(place, recent_ids, ratings):
-    rating = ratings.get(place["id"], STARTING_RATING)
     # lees expected_score = the chance this place beats a 1000 place.
     # 1000 vs 1000 = 0.5 so 10 tickets, 1200 = about 15, 800 = about 5
-    tickets = round(20 * expected_score(rating, STARTING_RATING))
+    chance = expected_score(get_elo(place, ratings), STARTING_RATING)
+    tickets = round(20 * chance)
     if place["id"] in recent_ids:
         tickets = tickets // 5
-    return max(tickets, 1)  # everyone keeps at least 1 ticket
+    if tickets < 1:
+        tickets = 1  # everyone keeps at least 1 ticket
+    return tickets
 
 
 def draw(places, recent_ids, ratings):
-    tickets = [count_tickets(p, recent_ids, ratings) for p in places]
+    """the raffle. gives back 1 place"""
+    tickets = []
+    for place in places:
+        tickets.append(count_tickets(place, recent_ids, ratings))
     # random.choices does the raffle for us. weights = how many tickets
     # each place has. it gives back a list, [0] takes the 1 winner out
-    return random.choices(places, weights=tickets)[0]
+    winners = random.choices(places, weights=tickets)
+    return winners[0]
 
 
 def matches(place, halal_only, budget):
@@ -46,40 +57,66 @@ def matches(place, halal_only, budget):
     return True
 
 
+def remove_ids(places, ids):
+    """the same places but without the ones in ids"""
+    left = []
+    for place in places:
+        if place["id"] not in ids:
+            left.append(place)
+    return left
+
+
+def same_price(places, price):
+    """only the places with this price"""
+    same = []
+    for place in places:
+        if place["price"] == price:
+            same.append(place)
+    return same
+
+
 def smart_pick(places, halal_only=False, budget=None, skip_ids=(), recent_ids=(),
                ratings=None):
     """gives back 2 places (or 1, or none if nothing matches).
     skip_ids = ids of the 2 u just saw, for the "show me 2 others" button
     recent_ids = ids of the places u picked lately, they get less tickets
     ratings = {restaurant id: elo}, missing ones count as 1000"""
-    ratings = ratings or {}
-    pool = [p for p in places if matches(p, halal_only, budget)]
+    if ratings is None:
+        ratings = {}
+
+    # only keep the places that match the filters
+    pool = []
+    for place in places:
+        if matches(place, halal_only, budget):
+            pool.append(place)
 
     # leave out the ones u just saw, but only if theres still at least 2
     # left after. otherwise just show what we got instead of nothing
-    fresh = [p for p in pool if p["id"] not in skip_ids]
+    fresh = remove_ids(pool, skip_ids)
     if len(fresh) >= 2:
         pool = fresh
 
-    if not pool:
+    if len(pool) == 0:
         return []
 
     first = draw(pool, recent_ids, ratings)
 
     # everyone except the 1st one, so u never get the same place twice
-    others = [p for p in pool if p["id"] != first["id"]]
+    others = remove_ids(pool, [first["id"]])
 
     # 2nd one from the same price range if we can, so its a fair fight
     # (no rm5 nasi lemak vs rm40 steak). if nothing else is in that price
     # range, just take anyone instead of showing only 1 place
-    same_price = [p for p in others if p["price"] == first["price"]]
-    if same_price:
-        others = same_price
+    same = same_price(others, first["price"])
+    if len(same) > 0:
+        others = same
 
-    if not others:
+    if len(others) == 0:
         return [first]  # only 1 place matched ur filters
 
-    pair = [first, draw(others, recent_ids, ratings)]
-    # mix up who goes on the left so the first one drawn isnt always first
+    second = draw(others, recent_ids, ratings)
+
+    # mix up who goes on the left so the 1st one isnt always there
+    pair = [first, second]
     random.shuffle(pair)
     return pair

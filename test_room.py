@@ -44,8 +44,12 @@ def play_bracket(c, code, keep):
         r = c.get(f"/room/{code}/1v1")
         if r.status_code == 302:  # bracket done, sent back to the room
             return picked
-        left, right = [int(x) for x in re.findall(rb'name="winner_id" value="(\d+)"', r.data)]
-        pick = left if (not keep or left in keep) else right
+        cards = re.findall(rb'name="winner_id" value="(\d+)"', r.data)
+        left = int(cards[0])
+        right = int(cards[1])
+        pick = right
+        if len(keep) == 0 or left in keep:
+            pick = left
         c.post(f"/room/{code}/1v1", data={"winner_id": pick})
         picked.append(pick)
 
@@ -86,14 +90,17 @@ deck = query(
     " ORDER BY position"
 )
 assert len(deck) == 8
-assert len({p["id"] for p in deck}) == 8, "no place twice in the deck"
 from app.pick import HALAL_LABELS
-assert all(p["halal_status"] in HALAL_LABELS for p in deck)
+deck_ids = []
+for place in deck:
+    assert place["id"] not in deck_ids, "no place twice in the deck"
+    deck_ids.append(place["id"])
+    assert place["halal_status"] in HALAL_LABELS
 
 # the same duel saved twice (2 taps at the same time) only counts once
 with app.app_context():
     db = get_db()
-    for _ in range(2):
+    for i in range(2):
         db.execute(
             "INSERT OR IGNORE INTO duel (room_id, round, user_id, winner_id, loser_id)"
             " VALUES (1, 1, 1, ?, ?)", (deck[0]["id"], deck[1]["id"]))
@@ -117,7 +124,8 @@ picked = play_bracket(bala, code, {deck[0]["id"]})
 assert picked[:4] == [deck[0]["id"], deck[3]["id"], deck[5]["id"], deck[7]["id"]]
 assert picked[-1] == deck[0]["id"]
 assert query("SELECT count(*) FROM duel")[0][0] == 14
-assert all(m["done"] for m in query("SELECT * FROM room_member"))
+for member in query("SELECT * FROM room_member"):
+    assert member["done"]
 
 # elo: deck[0] won 6 duels so its above 1000 for everyone and personal
 # (no group elo anymore, lees bracket only does those 2)
@@ -141,13 +149,16 @@ assert b"ali" in r.data and b"bala" in r.data, "everyones own pick shows"
 r = ali.post(f"/room/{code}/again", follow_redirects=True)
 assert b"round 2" in r.data
 assert query("SELECT round, status FROM room")[0][:] == (2, "waiting")
-assert not any(m["done"] for m in query("SELECT * FROM room_member"))
+for member in query("SELECT * FROM room_member"):
+    assert not member["done"]
 ali.post(f"/room/{code}/start")
 assert query("SELECT count(*) FROM room_place WHERE round = 2")[0][0] == 8
 # the fav from round 1 has the best elo for both of them, so its in the
 # top 4 and always makes it into round 2 (spots get shuffled now, so not
 # checking which spot)
-round2 = [row[0] for row in query("SELECT restaurant_id FROM room_place WHERE round = 2")]
+round2 = []
+for row in query("SELECT restaurant_id FROM room_place WHERE round = 2"):
+    round2.append(row["restaurant_id"])
 assert fav in round2
 
 # named rooms show up in ur rooms
