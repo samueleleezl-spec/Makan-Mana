@@ -63,13 +63,18 @@ assert sorted(get_ids(picks)) == [1, 2]
 assert len(smart_pick(places, halal_only=True, budget="RM20–40")) == 1
 assert smart_pick(places, budget="RM999") == []
 
-# recent picks come up way less (2 tickets vs 10). seed = same "random" every
+# recent picks come up way less (skipped, so 0). seed = same "random" every
 # run so this cant fail by bad luck
 random.seed(1)
 counts = count_shown([1], {})
 assert counts[1] < counts[2] / 2, f"recent place should show up way less: {counts}"
 
-# better elo = more tickets = shows up more. 1400 should beat a normal 1000
+# its always the top 2 of the same price. 3 is 2nd highest but costs more
+for i in range(200):
+    picks = smart_pick(places, ratings={2: 1400, 3: 1350, 4: 1300, 1: 1100})
+    assert sorted(get_ids(picks)) == [2, 4], picks
+
+# better elo = shows up more. 1400 should beat a normal 1000
 counts = count_shown([], {2: 1400})
 assert counts[2] > counts[1] * 1.2, f"high elo place should show up more: {counts}"
 

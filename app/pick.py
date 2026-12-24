@@ -1,19 +1,16 @@
 """smart pick = how the app picks 2 places for u to choose between.
 decide for me uses it, and the smart pick button in the group rooms too.
 
-its basically a raffle:
+way 2, top two. no luck, just the 2 highest elo:
   - throw out places that dont match ur filters (halal / budget)
-  - every place left gets raffle tickets based on its elo. 1000 (where
-    everyone starts) = 10 tickets, better rated = more, worse = less
-  - places u picked recently get 5x less tickets, so they can still come
-    up, just way less
-  - draw the 1st place
-  - draw the 2nd one from the same price range so its a fair fight
+  - skip the last 5 u picked, or itd be the same 2 forever
+  - 1st = the highest elo
+  - 2nd = the next highest in the same price range so its a fair fight
   - "show me 2 others" skips the 2 u just saw
 """
 import random
 
-from .elo import STARTING_RATING, expected_score
+from .elo import STARTING_RATING
 
 # soons halal labels that count when u tick "halal only". he uses fixed
 # values now: "Halal", "Muslim-friendly" or "Non-halal". same as the green
@@ -26,27 +23,13 @@ def get_elo(place, ratings):
     return ratings.get(place["id"], STARTING_RATING)
 
 
-def count_tickets(place, recent_ids, ratings):
-    # lees expected_score = the chance this place beats a 1000 place.
-    # 1000 vs 1000 = 0.5 so 10 tickets, 1200 = about 15, 800 = about 5
-    chance = expected_score(get_elo(place, ratings), STARTING_RATING)
-    tickets = round(20 * chance)
-    if place["id"] in recent_ids:
-        tickets = tickets // 5
-    if tickets < 1:
-        tickets = 1  # everyone keeps at least 1 ticket
-    return tickets
-
-
-def draw(places, recent_ids, ratings):
-    """the raffle. gives back 1 place"""
-    tickets = []
+def highest_elo(places, ratings):
+    """goes thru the places and gives back the one with the most elo"""
+    best = places[0]
     for place in places:
-        tickets.append(count_tickets(place, recent_ids, ratings))
-    # random.choices does the raffle for us. weights = how many tickets
-    # each place has. it gives back a list, [0] takes the 1 winner out
-    winners = random.choices(places, weights=tickets)
-    return winners[0]
+        if get_elo(place, ratings) > get_elo(best, ratings):
+            best = place
+    return best
 
 
 def matches(place, halal_only, budget):
@@ -79,7 +62,7 @@ def smart_pick(places, halal_only=False, budget=None, skip_ids=(), recent_ids=()
                ratings=None):
     """gives back 2 places (or 1, or none if nothing matches).
     skip_ids = ids of the 2 u just saw, for the "show me 2 others" button
-    recent_ids = ids of the places u picked lately, they get less tickets
+    recent_ids = ids of the places u picked lately, they get skipped
     ratings = {restaurant id: elo}, missing ones count as 1000"""
     if ratings is None:
         ratings = {}
@@ -99,7 +82,14 @@ def smart_pick(places, halal_only=False, budget=None, skip_ids=(), recent_ids=()
     if len(pool) == 0:
         return []
 
-    first = draw(pool, recent_ids, ratings)
+    # skip the ones u picked lately, same rule: only if 2 are left after
+    rested = remove_ids(pool, recent_ids)
+    if len(rested) >= 2:
+        pool = rested
+
+    # mix them up first, so if 2 places have the same elo its random
+    random.shuffle(pool)
+    first = highest_elo(pool, ratings)
 
     # everyone except the 1st one, so u never get the same place twice
     others = remove_ids(pool, [first["id"]])
@@ -114,7 +104,7 @@ def smart_pick(places, halal_only=False, budget=None, skip_ids=(), recent_ids=()
     if len(others) == 0:
         return [first]  # only 1 place matched ur filters
 
-    second = draw(others, recent_ids, ratings)
+    second = highest_elo(others, ratings)
 
     # mix up who goes on the left so the 1st one isnt always there
     pair = [first, second]
