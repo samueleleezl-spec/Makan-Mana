@@ -254,7 +254,9 @@
     text-decoration: underline;
 }
 
-.spot-price {
+/* price n halal status, 1 line each */
+.spot-info {
+    display: block;
     color: var(--muted);
     font-size: 1rem;
 }

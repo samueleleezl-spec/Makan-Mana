@@ -134,7 +134,7 @@ def create_app():
             if is_open(r["open_time"], r["close_time"]) == True:
                 open_now.append(r)
 
-        # mix the order, so every refresh show 6 different places
+        # mix the order, so every refresh show 9 different places
         random.shuffle(open_now)
 
         # top 5 highest elo, the places nobody vote yet wont show up here

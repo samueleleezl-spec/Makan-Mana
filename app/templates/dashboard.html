@@ -51,9 +51,9 @@
           <span class="count-tag">{{ open_now|length }} places</span>
         </div>
 
-        <!-- 6 not 5, so 3 per row or 2 per row also stay even -->
+        <!-- 9 = 3 rows of 3, fill up the empty part beside the right side -->
         <ul class="spot-grid">
-          {% for r in open_now[:6] %}
+          {% for r in open_now[:9] %}
             <li>
               <!-- whole card is a link, click = open google maps -->
               <a class="spot-card" href="{{ r['map_link'] }}" target="_blank" rel="noopener">
@@ -62,7 +62,9 @@
                 <!-- 24:00 look weird so just say 24 hours -->
                 <span class="till">{% if r['close_time'] == '24:00' %}24 hours{% else %}till {{ r['close_time'] }}{% endif %}</span>
                 <b>{{ r['name'] }}</b>
-                <span class="spot-price">{{ r['price'] or '' }}</span>
+                <span class="spot-info">{{ r['price'] or '' }}</span>
+                <!-- own line, or "Non-halal" can break into "Non-" n "halal" -->
+                <span class="spot-info">{{ r['halal_status'] }}</span>
               </a>
             </li>
           {% else %}
@@ -70,8 +72,8 @@
           {% endfor %}
         </ul>
 
-        {% if open_now|length > 6 %}
-          <p class="more-open">+ {{ open_now|length - 6 }} more places are open</p>
+        {% if open_now|length > 9 %}
+          <p class="more-open">+ {{ open_now|length - 9 }} more places are open</p>
         {% endif %}
       </section>
 
