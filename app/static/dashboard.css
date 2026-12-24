@@ -218,35 +218,58 @@
     white-space: nowrap;
 }
 
-/* each place is its own little box, 2 per row */
+/* photo cards, 3 per row */
 .spot-grid {
     display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 12px;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 20px 16px;
 }
 
-.spot-tile {
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
-    background: var(--paper);
-    border: 1px solid #EFE8D8;
+/* no box around it, the photo is the box */
+.spot-card {
+    display: block;
+    position: relative;   /* so the till tag can sit on the photo */
+    line-height: 1.35;
+}
+
+.spot-card img {
+    display: block;
+    width: 100%;
+    aspect-ratio: 3 / 2;
+    object-fit: cover;
+    border: 1px solid #EFE8D8;   /* or the white logos disappear */
     border-radius: 16px;
-    padding: 16px;
+    margin-bottom: 10px;
 }
 
-.spot-cuisine {
+/* long names stop at 2 lines with ... */
+.spot-card b {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
+}
+
+.spot-card:hover b {
+    text-decoration: underline;
+}
+
+.spot-price {
     color: var(--muted);
-    font-size: .95rem;
+    font-size: 1rem;
 }
 
-/* open till always sit at the bottom of the box, even if name is 2 lines */
+/* closing time, on the corner of the photo */
 .till {
-    margin-top: auto;
-    padding-top: 10px;
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    background: #fff;
     color: var(--green);
     font-weight: 700;
-    font-size: 1rem;
+    font-size: .95rem;
+    padding: 3px 12px;
+    border-radius: 999px;
 }
 
 .more-open {
@@ -307,10 +330,10 @@
     font-weight: 700;
 }
 
-/* small laptop: text is big now, places 1 per row so names dont break */
+/* small laptop n phone: only 2 per row, if not the names get squeezed */
 @media (max-width:1200px) {
     .spot-grid {
-        grid-template-columns: 1fr;
+        grid-template-columns: 1fr 1fr;
     }
 }
 
@@ -369,6 +392,18 @@
 
     .dash-main h1 {
         font-size: 1.7rem;
+    }
+
+    .dash-open {
+        padding: 16px;
+    }
+
+    /* photo is small on phone, so the tag also smaller */
+    .till {
+        top: 6px;
+        left: 6px;
+        font-size: .8rem;
+        padding: 1px 8px;
     }
 
     /* 1 column: decide first (most useful), then places, then the rest */

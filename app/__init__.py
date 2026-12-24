@@ -1,4 +1,5 @@
 import os
+import random
 from datetime import datetime, timedelta, timezone
 
 from flask import Flask, render_template, request, session, url_for
@@ -124,7 +125,7 @@ def create_app():
     def dashboard():
         # ok so this is the page u land on after login
         restaurants = db.get_db().execute(
-            "SELECT * FROM restaurant ORDER BY name"
+            "SELECT * FROM restaurant"
         ).fetchall()
 
         # go thru every place n keep the ones that r open right now
@@ -132,6 +133,9 @@ def create_app():
         for r in restaurants:
             if is_open(r["open_time"], r["close_time"]) == True:
                 open_now.append(r)
+
+        # mix the order, so every refresh show 6 different places
+        random.shuffle(open_now)
 
         # top 5 highest elo, the places nobody vote yet wont show up here
         top_rated = db.get_db().execute(
@@ -149,6 +153,7 @@ def create_app():
         today = datetime.now(MALAYSIA_TIME).strftime("%A, %d %B")
 
         return render_template("dashboard.html", open_now=open_now, top_rated=top_rated,
+                               food_photo=food_photo,
                                total=len(restaurants), halal_count=halal_count, today=today)
 
     @app.route("/rankings")

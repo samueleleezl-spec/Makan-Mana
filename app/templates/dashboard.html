@@ -51,17 +51,22 @@
           <span class="count-tag">{{ open_now|length }} places</span>
         </div>
 
-        <!-- 6 not 5, so the 2 per row grid stay even -->
+        <!-- 6 not 5, so 3 per row or 2 per row also stay even -->
         <ul class="spot-grid">
           {% for r in open_now[:6] %}
-            <li class="spot-tile">
-              <b>{{ r['name'] }}</b>
-              <span class="spot-cuisine">{{ r['cuisine'] }}</span>
-              <!-- 24:00 look weird so just say 24 hours -->
-              <span class="till">{% if r['close_time'] == '24:00' %}Open 24 hours{% else %}Open till {{ r['close_time'] }}{% endif %}</span>
+            <li>
+              <!-- whole card is a link, click = open google maps -->
+              <a class="spot-card" href="{{ r['map_link'] }}" target="_blank" rel="noopener">
+                <!-- same photo as landing page -->
+                <img src="{{ photo(r) or url_for('static', filename='food/' + food_photo(r)) }}" alt="">
+                <!-- 24:00 look weird so just say 24 hours -->
+                <span class="till">{% if r['close_time'] == '24:00' %}24 hours{% else %}till {{ r['close_time'] }}{% endif %}</span>
+                <b>{{ r['name'] }}</b>
+                <span class="spot-price">{{ r['price'] or '' }}</span>
+              </a>
             </li>
           {% else %}
-            <li class="spot-tile">Everything is closed right now.</li>
+            <li>Everything is closed right now.</li>
           {% endfor %}
         </ul>
 
