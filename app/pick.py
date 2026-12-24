@@ -1,7 +1,8 @@
 """smart pick = how the app picks 2 places for u to choose between.
 decide for me uses it, and the smart pick button in the group rooms too.
 
-its basically a raffle:
+way 5, first tickets. the raffle we started with, but the elo it gets is now
+everyones + mine added together (see mix_ratings in ratings.py):
   - throw out places that dont match ur filters (halal / budget)
   - every place left gets raffle tickets based on its elo. 1000 (where
     everyone starts) = 10 tickets, better rated = more, worse = less
