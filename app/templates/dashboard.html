@@ -71,13 +71,12 @@
       </section>
 
       <section class="dash-extras">
-        <div class="mini-card">
+        <div class="mini-card ready">
           <i class="ph ph-users-three" aria-hidden="true"></i>
           <div>
             <h3>Group room</h3>
             <p>Vote with your friends on where to eat.</p>
-            <!-- plain words not a button, if it look like a button ppl will try click it -->
-            <span class="soon-tag">Coming soon</span>
+            <a class="btn btn-ghost" href="{{ url_for('room.index') }}">Start a group room</a>
           </div>
         </div>
 

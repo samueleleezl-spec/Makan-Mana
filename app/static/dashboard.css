@@ -45,8 +45,7 @@
 }
 
 /* icon on left, word on right */
-.side-links a,
-.side-links .soon {
+.side-links a {
     display: flex;
     align-items: center;
     gap: 12px;
@@ -64,11 +63,6 @@
 .side-links .active:hover {
     background: var(--red-dark);
     color: #fff;
-}
-
-/* rooms not ready yet so make it look grey */
-.soon {
-    color: var(--muted);
 }
 
 /* push log out all the way to the bottom */
@@ -274,6 +268,11 @@
     border: 1px dashed #E2D8C3;
     border-radius: 20px;
     padding: 18px;
+}
+
+/* group room work already so normal line, not dashed */
+.mini-card.ready {
+    border-style: solid;
 }
 
 .mini-card .ph {
