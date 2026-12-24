@@ -40,7 +40,7 @@ def pick():
     mine = get_personal_ratings(g.user["id"])
     ratings = mix_ratings(campus, mine)
     finalists = smart_pick(
-        restaurants, halal_only, budget, skip_ids, recent_ids, ratings
+        restaurants, halal_only, budget, skip_ids, recent_ids, ratings, mine
     )
 
     if not finalists:

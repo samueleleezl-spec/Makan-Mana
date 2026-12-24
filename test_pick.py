@@ -69,6 +69,13 @@ random.seed(1)
 counts = count_shown([1], {})
 assert counts[1] < counts[2] / 2, f"recent place should show up way less: {counts}"
 
+# 2nd = one u never rated. only 4 is new here, so its always in the pair
+for i in range(200):
+    picks = smart_pick(places, budget="RM1–20", rated_ids=[1, 2])
+    assert 4 in get_ids(picks), picks
+# rated everything = still 2 places
+assert len(smart_pick(places, rated_ids=[1, 2, 3, 4, 5])) == 2
+
 # better elo = more tickets = shows up more. 1400 should beat a normal 1000
 counts = count_shown([], {2: 1400})
 assert counts[2] > counts[1] * 1.2, f"high elo place should show up more: {counts}"
@@ -138,10 +145,12 @@ seen = {}
 real_smart_pick = decide.smart_pick
 
 
-def spy(places, halal_only, budget, skip_ids, recent_ids, ratings):
+def spy(places, halal_only, budget, skip_ids, recent_ids, ratings, rated_ids):
     """does the same as smart_pick, but writes down the ratings it got"""
     seen.update(ratings)
-    return real_smart_pick(places, halal_only, budget, skip_ids, recent_ids, ratings)
+    return real_smart_pick(
+        places, halal_only, budget, skip_ids, recent_ids, ratings, rated_ids
+    )
 
 
 decide.smart_pick = spy
