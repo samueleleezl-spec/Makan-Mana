@@ -27,6 +27,18 @@ def get_personal_ratings(user_id):
     return ratings
 
 
+def mix_ratings(campus, personal):
+    """campus elo + my elo - 1000, so both always count. 1200 on campus and
+    984 for me = 1184. i never rated it = just the campus elo"""
+    mixed = {}
+    for place_id in campus:
+        mixed[place_id] = campus[place_id]
+    for place_id in personal:
+        campus_elo = campus.get(place_id, STARTING_RATING)
+        mixed[place_id] = campus_elo + personal[place_id] - STARTING_RATING
+    return mixed
+
+
 def new_ratings(ratings, winner_id, loser_id):
     # places nobody rated yet start at 1000
     return play_match(

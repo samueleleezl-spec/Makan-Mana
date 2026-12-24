@@ -5,7 +5,7 @@ from flask import (
 from .auth import login_required
 from .db import get_db
 from .pick import smart_pick
-from .ratings import get_personal_ratings, get_ratings, save_match
+from .ratings import get_personal_ratings, get_ratings, mix_ratings, save_match
 
 bp = Blueprint("decide", __name__, url_prefix="/decide")
 
@@ -34,9 +34,11 @@ def pick():
     recent_ids = session.get("recent", [])
 
     restaurants = get_db().execute("SELECT * FROM restaurant").fetchall()
-    # ur own elo first. places u never picked between yet fall back to
-    # what everyone thinks, so new ppl still get decent picks
-    ratings = {**get_ratings(), **get_personal_ratings(g.user["id"])}
+    # everyones elo + mine together. new ppl have no elo of their own yet so
+    # they just get what everyone thinks
+    campus = get_ratings()
+    mine = get_personal_ratings(g.user["id"])
+    ratings = mix_ratings(campus, mine)
     finalists = smart_pick(
         restaurants, halal_only, budget, skip_ids, recent_ids, ratings
     )

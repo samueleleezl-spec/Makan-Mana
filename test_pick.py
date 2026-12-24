@@ -125,8 +125,8 @@ with app.app_context():
 with c.session_transaction() as s:
     s["recent"] = [6, 5, 4, 3, 2]  # put it back for the checks below
 
-# decide for me uses MY elo. everyone loves 9 but i hate it, so mine wins.
-# 10 i never rated so it falls back to everyones score
+# decide for me adds everyones elo + mine. everyone loves 9 but i hate it, so
+# 1300 + 800 - 1000 = 1100. 10 i never rated so its just everyones score
 with app.app_context():
     db = get_db()
     user_id = db.execute("SELECT id FROM user WHERE email = 'zarif@test.com'").fetchone()["id"]
@@ -147,7 +147,7 @@ def spy(places, halal_only, budget, skip_ids, recent_ids, ratings):
 decide.smart_pick = spy
 c.post("/decide/pick", data={"budget": ""})
 decide.smart_pick = real_smart_pick
-assert seen[9] == 800, "my rating should beat everyones"
+assert seen[9] == 1100, "both ratings should count"
 assert seen[10] == 1100, "never rated = use everyones"
 
 # junk place id doesnt crash and doesnt get saved
