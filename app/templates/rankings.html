@@ -19,7 +19,7 @@
         <li>
           <div class="bars-top">
             <span>{{ loop.index }}. {{ p['name'] }}</span>
-            <span>{{ p['rating'] }} elo &middot; {{ p['wins'] }} {{ "win" if p['wins'] == 1 else "wins" }}</span>
+            <span>{{ p['rating'] }} elo</span>
           </div>
         </li>
       {% endfor %}
@@ -39,7 +39,7 @@
           <li>
             <div class="bars-top">
               <span>{{ loop.index }}. {{ p['name'] }}</span>
-              <span>{{ p['rating'] }} elo &middot; {{ p['wins'] }} {{ "win" if p['wins'] == 1 else "wins" }}</span>
+              <span>{{ p['rating'] }} elo</span>
             </div>
           </li>
         {% endfor %}
