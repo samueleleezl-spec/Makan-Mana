@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}Rankings &middot; Makan Mana{% endblock %}
+{% block head %}
+<style>
+  /* 2 columns side by side, global on the left and mine on the right */
+  .rankings{width:100%;max-width:880px;display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start}
+  /* phones are too thin for 2, so they go on top of each other */
+  @media (max-width:700px){.rankings{grid-template-columns:1fr}}
+</style>
+{% endblock %}
+{% block content %}
+<div class="rankings">
+
+  <div class="card">
+    <h1>Global ranking</h1>
+    <p class="sub">everyones votes, highest elo first</p>
+    <ul class="bars">
+      {% for p in ranking %}
+        <li>
+          <div class="bars-top">
+            <span>{{ loop.index }}. {{ p['name'] }}</span>
+            <span>{{ p['rating'] }} elo &middot; {{ p['wins'] }} {{ "win" if p['wins'] == 1 else "wins" }}</span>
+          </div>
+        </li>
+      {% endfor %}
+    </ul>
+  </div>
+
+  <div class="card">
+    <h1>My ranking</h1>
+    {% if personal is none %}
+      <p class="sub"><a href="{{ url_for('auth.login') }}">log in</a> to see ur own ranking</p>
+    {% elif not personal %}
+      <p class="sub">u havent voted yet, play a group room or decide for me first</p>
+    {% else %}
+      <p class="sub">only ur votes, ur top restaurants first</p>
+      <ul class="bars">
+        {% for p in personal %}
+          <li>
+            <div class="bars-top">
+              <span>{{ loop.index }}. {{ p['name'] }}</span>
+              <span>{{ p['rating'] }} elo &middot; {{ p['wins'] }} {{ "win" if p['wins'] == 1 else "wins" }}</span>
+            </div>
+          </li>
+        {% endfor %}
+      </ul>
+    {% endif %}
+  </div>
+
+</div>
+{% endblock %}

@@ -54,6 +54,9 @@ def create_app():
     from . import rooms
     app.register_blueprint(rooms.bp)
 
+    from . import rankings
+    app.register_blueprint(rankings.bp)
+
     # soons halal labels that count as halal, every template can use it
     from .pick import HALAL_LABELS
     app.jinja_env.globals["halal_labels"] = HALAL_LABELS

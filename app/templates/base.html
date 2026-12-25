@@ -21,6 +21,7 @@
       {% endif %}
       <a class="btn btn-ghost btn-sm" href="{{ url_for('decide.form') }}">Decide for me</a>
       <a class="btn btn-ghost btn-sm" href="{{ url_for('room.index') }}">Group room</a>
+      <a class="btn btn-ghost btn-sm" href="{{ url_for('rankings.index') }}">Rankings</a>
       <a class="btn btn-ghost btn-sm" href="{{ url_for('auth.me') }}">{{ g.user['display_name'] }}</a>
       <a class="btn btn-solid btn-sm" href="{{ url_for('auth.logout') }}">Log out</a>
     {% else %}
@@ -37,6 +38,7 @@
       <div class="menu-links">
         <a href="{{ url_for('decide.form') }}">Decide for me</a>
         <a href="{{ url_for('room.index') }}">Group room</a>
+        <a href="{{ url_for('rankings.index') }}">Rankings</a>
         <a href="{{ url_for('auth.me') }}">{{ g.user['display_name'] }}</a>
         <a class="menu-out" href="{{ url_for('auth.logout') }}">Log out</a>
       </div>
