@@ -24,14 +24,12 @@
     flex-shrink: 0;
 }
 
-/* colour rule for this page: warm sand + white everywhere,
-   RED is the only strong colour, only for the main thing (decide) n where u are now.
+/* colour rule for this page: burgundy sidebar n decide box, peach page, light boxes.
+   RED only for the main button n where u are now.
    less colour = less noise = easier to read */
 
 /* ---------- Sidebar ---------- */
 .sidebar {
-    background: var(--sand);
-    border-right: 1px solid #EFE8D8;
     padding: 24px 18px;
     display: flex;
     flex-direction: column;
@@ -55,14 +53,13 @@
 }
 
 .side-links a:hover {
-    background: #fff;
+    background: #6E1A2C;
 }
 
-/* the page ur on right now. darker red so the white words easy to read */
+/* the page ur on right now */
 .side-links .active,
 .side-links .active:hover {
-    background: var(--red-dark);
-    color: #fff;
+    background: var(--red);
 }
 
 /* push log out all the way to the bottom */
@@ -122,12 +119,10 @@
 
 /* ---------- Decide + numbers (right top) ---------- */
 .decide-card {
-    background: var(--red);
-    color: #fff;
     border-radius: 20px;
     padding: 24px;
-    /* soft red shadow so it float a bit above the page */
-    box-shadow: 0 18px 40px rgba(229, 56, 43, .22);
+    /* soft burgundy shadow so it float a bit above the page */
+    box-shadow: 0 18px 40px rgba(79, 13, 28, .22);
 }
 
 .decide-card h2 {
@@ -135,7 +130,6 @@
     line-height: 1.2;
 }
 
-/* bold n big so white on red still easy to read */
 .decide-card p {
     font-size: 1.2rem;
     font-weight: 700;
@@ -147,7 +141,7 @@
     transform: translateY(1px);
 }
 
-/* 2 colour boxes side by side under the red one */
+/* 2 boxes side by side under the decide one */
 .dash-facts {
     display: grid;
     grid-template-columns: 1fr 1fr;
@@ -155,10 +149,10 @@
     margin-top: 12px;
 }
 
-/* white boxes like the places list, only the icon got colour */
+/* light boxes like the places list, only the icon got colour */
 .fact {
-    background: #fff;
-    border: 1px solid #EFE8D8;
+    background: var(--card);
+    border: 1px solid var(--line);
     border-radius: 20px;
     padding: 16px;
     display: flex;
@@ -183,8 +177,8 @@
 
 /* ---------- Open right now (the big left part) ---------- */
 .dash-open {
-    background: #fff;
-    border: 1px solid #EFE8D8;
+    background: var(--card);
+    border: 1px solid var(--line);
     border-radius: 20px;
     padding: 24px;
 }
@@ -210,7 +204,7 @@
 }
 
 .count-tag {
-    background: var(--sand);
+    background: var(--peach);
     font-weight: 700;
     font-size: 1rem;
     padding: 4px 14px;
@@ -237,7 +231,7 @@
     width: 100%;
     aspect-ratio: 3 / 2;
     object-fit: cover;
-    border: 1px solid #EFE8D8;   /* or the white logos disappear */
+    border: 1px solid var(--line);   /* or the white logos disappear */
     border-radius: 16px;
     margin-bottom: 10px;
 }
@@ -290,7 +284,8 @@
 .mini-card {
     display: flex;
     gap: 14px;
-    border: 1px dashed #E2D8C3;
+    background: var(--card);
+    border: 1px dashed var(--line);
     border-radius: 20px;
     padding: 18px;
 }
@@ -318,7 +313,7 @@
 /* just a label, no border, so it dont look like a button */
 .soon-tag {
     display: inline-block;
-    background: var(--sand);
+    background: var(--peach);
     color: var(--ink);
     font-weight: 700;
     font-size: .95rem;
@@ -363,8 +358,6 @@
         align-items: center;
         gap: 12px;
         padding: 12px 16px;
-        background: var(--paper);
-        border-bottom: 1px solid #EFE8D8;
     }
 
     .menu-btn {
