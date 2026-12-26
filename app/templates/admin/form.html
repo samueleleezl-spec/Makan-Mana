@@ -1,0 +1,53 @@
+{% extends "admin/layout.html" %}
+{% block content %}
+<h1>{{ title }}</h1>
+
+<!-- same form for add n edit. edit = the boxes already filled in -->
+<form class="admin-form" method="post">
+  <label for="name">Name</label>
+  <input id="name" name="name" value="{{ place['name'] or '' }}" required>
+
+  <label for="cuisine">Type of food</label>
+  <input id="cuisine" name="cuisine" value="{{ place['cuisine'] or '' }}" placeholder="Mamak" required>
+
+  <label for="price">Price</label>
+  <select id="price" name="price">
+    <option value="">Don't know</option>
+    {% for p in prices %}
+      <option {% if p == place['price'] %}selected{% endif %}>{{ p }}</option>
+    {% endfor %}
+  </select>
+
+  <label for="halal_status">Halal status</label>
+  <select id="halal_status" name="halal_status" required>
+    <option value="">Choose one</option>
+    {% for h in halal %}
+      <option {% if h == place['halal_status'] %}selected{% endif %}>{{ h }}</option>
+    {% endfor %}
+  </select>
+
+  <label for="opening_hours">Opening hours (the words people see)</label>
+  <input id="opening_hours" name="opening_hours" value="{{ place['opening_hours'] or '' }}" placeholder="Mon-Fri 8AM-8PM">
+
+  <!-- the app use these 2 to know open or closed. the words above is only for showing -->
+  <div class="admin-times">
+    <div>
+      <label for="open_time">Opens at</label>
+      <input id="open_time" name="open_time" value="{{ place['open_time'] or '' }}" placeholder="08:00" aria-describedby="time-tip">
+    </div>
+    <div>
+      <label for="close_time">Closes at</label>
+      <input id="close_time" name="close_time" value="{{ place['close_time'] or '' }}" placeholder="20:00" aria-describedby="time-tip">
+    </div>
+  </div>
+  <p class="admin-tip" id="time-tip">The app uses these to show Open or Closed. Open 24 hours: 00:00 and 24:00. Different times each day: leave both empty.</p>
+
+  <label for="map_link">Google Maps link</label>
+  <input id="map_link" name="map_link" type="url" value="{{ place['map_link'] or '' }}" placeholder="https://maps.google.com/..." required>
+
+  <div class="admin-buttons">
+    <button class="btn btn-main" type="submit">Save</button>
+    <a class="btn btn-ghost" href="{{ url_for('admin.restaurants') }}">Cancel</a>
+  </div>
+</form>
+{% endblock %}

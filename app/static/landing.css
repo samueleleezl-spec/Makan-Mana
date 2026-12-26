@@ -3,14 +3,17 @@
    so be careful when changing it
    ================================================== */
 :root {
-    --red: #E5382B;
-    --red-dark: #B72418;
-    --yellow: #FFC93C;
-    --green: #17835A;
-    --paper: #FFFDF7;
-    --sand: #F6EFE0;
-    --ink: #1D1B20;
-    --muted: #6B6670;
+    --burgundy: #4F0D1C;   /* the big dark areas */
+    --peach: #FFE8D9;      /* the page itself */
+    --card: #FFF8F3;       /* boxes on the peach */
+    --line: #F0CDB9;       /* thin lines around the boxes */
+    --red: #D42B1F;        /* buttons */
+    --red-dark: #B72418;   /* small red words, darker so its easier to read */
+    --cream: #FFE3C2;      /* the big number 1 */
+    --green: #0E6A47;
+    --ink: #2B0710;
+    --muted: #6B5055;
+    --focus: var(--ink);
     --display: "Lexend", system-ui, sans-serif;
     --body: "Lexend", system-ui, sans-serif;
 }
@@ -24,7 +27,7 @@
 body {
     font-family: var(--body);
     color: var(--ink);
-    background: var(--paper);
+    background: var(--peach);
     line-height: 1.6;
     -webkit-font-smoothing: antialiased;
 }
@@ -51,8 +54,21 @@ h4 {
 
 /* the outline when ppl use tab key to move around */
 :focus-visible {
-    outline: 3px solid var(--yellow);
+    outline: 3px solid var(--focus);
     outline-offset: 3px;
+}
+
+/* every burgundy area. words on it always white, never red (red on burgundy
+   is hard to read). dark outline cant be seen here so change it to cream */
+.nav-bar,
+.hero,
+.rank-part,
+.sidebar,
+.topbar,
+.decide-card {
+    background: var(--burgundy);
+    color: #fff;
+    --focus: var(--cream);
 }
 
 /* .btn = dashboard buttons. landing page use .button (in part 2) */
@@ -72,14 +88,13 @@ h4 {
 
 .btn-ghost {
     background: transparent;
-    color: var(--ink);
-    border-color: var(--ink);
+    /* same colour as the words around it, so it work on peach n burgundy */
+    border-color: currentColor;
 }
 
-.btn-dark {
-    background: var(--ink);
-    color: #fff;
-    box-shadow: 0 4px 0 #000;
+.btn-peach {
+    background: var(--peach);
+    color: var(--ink);
 }
 
 .logo {
@@ -114,27 +129,21 @@ h4 {
     }
 }
 
+/* some ppl turn off motion on their laptop/phone (it make them dizzy), so nothing move for them */
 @media (prefers-reduced-motion:reduce) {
-    * {
+    *,
+    *::before {
         transition: none !important;
+        animation: none !important;
     }
 }
 
 
 /* ==================================================
    PART 2: LANDING PAGE ONLY (home.html)
-   colours: yellow big areas, red for buttons, the food photos do the rest
+   colours: burgundy big areas, peach in the middle, red for buttons
    shapes: food photos r circles (like plates), boxes n buttons r 12px corner
    ================================================== */
-.landing {
-    background: #fff;
-}
-
-/* the yellow outline cant be seen on the yellow part, so use black here */
-.landing :focus-visible {
-    outline-color: var(--ink);
-}
-
 .landing h2 {
     font-size: 2.6rem;
     line-height: 1.15;
@@ -147,7 +156,7 @@ h4 {
     padding: 0 32px;
 }
 
-/* every white section use this */
+/* every peach section use this */
 .part {
     padding-top: 80px;
 }
@@ -161,14 +170,13 @@ h4 {
 
 .button {
     display: inline-block;
-    background: var(--red-dark);
+    background: var(--red);
     color: #fff;
     border-radius: 12px;
     padding: 14px 24px;
     font-weight: 700;
 }
 
-.button-dark,
 .button:hover {
     background: var(--ink);
 }
@@ -191,7 +199,6 @@ h4 {
     position: sticky;
     top: 0;
     z-index: 10;
-    background: var(--yellow);
 }
 
 /* when u click a link in the top bar, stop a bit earlier so the bar
@@ -230,15 +237,37 @@ h4 {
     padding: 10px 18px;
 }
 
-/* ---------- Yellow part ---------- */
+/* ---------- First part, with the big plate ---------- */
 .hero {
-    background: var(--yellow);
-    /* on phone the plate stick out at the bottom, so cut it */
+    position: relative;
+    /* on phone the plate stick out at the bottom, so cut it.
+       also cut the moving background */
     overflow: hidden;
+}
+
+/* the moving background. empty box behind the words, full of plates (2 rings
+   each), like looking down at a table. its 240px bigger than the burgundy part
+   so when it move u never see the edge */
+.hero::before {
+    --plate: radial-gradient(circle, transparent 44px, #6E1A2C 45px 47px, transparent 48px 66px, #6E1A2C 67px 70px, transparent 71px);
+    content: "";
+    position: absolute;
+    inset: 0 -240px -240px 0;
+    /* same plate 2 times, the second one sit in the gaps of the first */
+    background: var(--plate), var(--plate) 120px 120px;
+    background-size: 240px 240px;
+    animation: drift 16s linear infinite;
+}
+
+/* the plates repeat every 240px, so move exactly 240px then start again =
+   look like it never stop */
+@keyframes drift {
+    to { transform: translate(-240px, -240px); }
 }
 
 /* minmax(0, 1fr) = both sides stay half half, the big plate cant push the words */
 .hero-grid {
+    position: relative;   /* so the words n photo stay on top of the moving plates */
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     align-items: center;
@@ -302,7 +331,7 @@ h4 {
 /* red ring when mouse on it, or when its the one u clicked */
 .food:hover img,
 .picked img {
-    outline: 5px solid var(--red-dark);
+    outline: 5px solid var(--red);
     outline-offset: 4px;
 }
 
@@ -321,7 +350,7 @@ h4 {
 .spot {
     display: grid;
     grid-template-columns: 170px 1fr;
-    background: #FFF6DC;
+    background: var(--card);
     border-radius: 12px;
     overflow: hidden;
 }
@@ -368,7 +397,7 @@ h4 {
 }
 
 .open-now {
-    color: #0E6A47;
+    color: var(--green);
 }
 
 .closed-now {
@@ -416,7 +445,6 @@ h4 {
 
 /* ---------- Rankings ---------- */
 .rank-part {
-    background: var(--yellow);
     padding: 80px 0;
 }
 
@@ -481,12 +509,13 @@ h4 {
 
 .ranks li:first-child .rank-no {
     font-size: 8rem;
-    color: var(--red-dark);
+    color: var(--cream);
 }
 
 .footer {
     background: var(--ink);
     color: #fff;
+    --focus: var(--cream);
     padding: 28px 0;
 }
 
