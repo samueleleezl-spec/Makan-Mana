@@ -1,0 +1,420 @@
+/* dashboard page. the colours (var(--red) etc) n buttons come from landing.css */
+
+/* sidebar on the left, main stuff on the right */
+.dash {
+    display: grid;
+    grid-template-columns: 240px 1fr;
+    min-height: 100vh;
+
+    /* dyslexia friendly text for whole dashboard:
+       Lexend font (made for easy reading), bigger letters, a bit more space
+       between letters n words n lines. landing page still use the old fonts */
+    --display: "Lexend", system-ui, sans-serif;
+    --body: "Lexend", system-ui, sans-serif;
+    font-family: var(--body);
+    font-size: 1.125rem;
+    line-height: 1.6;
+    letter-spacing: .02em;
+    word-spacing: .08em;
+}
+
+/* icons from phosphor, same size as the words beside them */
+.dash .ph {
+    font-size: 1.25em;
+    flex-shrink: 0;
+}
+
+/* colour rule for this page: warm sand + white everywhere,
+   RED is the only strong colour, only for the main thing (decide) n where u are now.
+   less colour = less noise = easier to read */
+
+/* ---------- Sidebar ---------- */
+.sidebar {
+    background: var(--sand);
+    border-right: 1px solid #EFE8D8;
+    padding: 24px 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
+}
+
+.side-links {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+/* icon on left, word on right */
+.side-links a {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 14px;
+    border-radius: 12px;
+    font-weight: 500;
+}
+
+.side-links a:hover {
+    background: #fff;
+}
+
+/* the page ur on right now. darker red so the white words easy to read */
+.side-links .active,
+.side-links .active:hover {
+    background: var(--red-dark);
+    color: #fff;
+}
+
+/* push log out all the way to the bottom */
+.side-logout {
+    margin-top: auto;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+}
+
+/* ---------- Main part ---------- */
+.dash-main {
+    padding: 36px 40px;
+    /* on big screen dont let it stretch super wide */
+    max-width: 1100px;
+}
+
+/* hi on the left, date on the right */
+.dash-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px 20px;
+    margin-bottom: 24px;
+}
+
+.dash-main h1 {
+    font-size: 2.2rem;
+    line-height: 1.2;
+}
+
+.dash-date {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--muted);
+}
+
+/* the 3 parts. big places list on the left,
+   decide on top right, group room n top rated under it */
+.dash-body {
+    display: grid;
+    grid-template-columns: 1fr 320px;
+    grid-template-areas:
+        "open side"
+        "open extras";
+    grid-template-rows: auto 1fr;
+    gap: 20px;
+    align-items: start;
+}
+
+.dash-side { grid-area: side; }
+.dash-open { grid-area: open; }
+.dash-extras { grid-area: extras; }
+
+/* ---------- Decide + numbers (right top) ---------- */
+.decide-card {
+    background: var(--red);
+    color: #fff;
+    border-radius: 20px;
+    padding: 24px;
+    /* soft red shadow so it float a bit above the page */
+    box-shadow: 0 18px 40px rgba(229, 56, 43, .22);
+}
+
+.decide-card h2 {
+    font-size: 1.6rem;
+    line-height: 1.2;
+}
+
+/* bold n big so white on red still easy to read */
+.decide-card p {
+    font-size: 1.2rem;
+    font-weight: 700;
+    margin: 6px 0 20px;
+}
+
+/* button press down a bit when click */
+.decide-card .btn:active {
+    transform: translateY(1px);
+}
+
+/* 2 colour boxes side by side under the red one */
+.dash-facts {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-top: 12px;
+}
+
+/* white boxes like the places list, only the icon got colour */
+.fact {
+    background: #fff;
+    border: 1px solid #EFE8D8;
+    border-radius: 20px;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    color: var(--muted);
+    font-weight: 500;
+    font-size: 1rem;
+    line-height: 1.4;
+}
+
+.fact .ph {
+    font-size: 1.5rem;
+    margin-bottom: 6px;
+    color: var(--red);
+}
+
+.fact b {
+    font-size: 2.2rem;
+    line-height: 1.1;
+    color: var(--ink);
+}
+
+/* ---------- Open right now (the big left part) ---------- */
+.dash-open {
+    background: #fff;
+    border: 1px solid #EFE8D8;
+    border-radius: 20px;
+    padding: 24px;
+}
+
+/* title on left, how many on right */
+.open-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px 12px;
+    margin-bottom: 18px;
+}
+
+/* title never break into 2 lines, if no space the "47 places" go under it */
+.open-head h2 {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 1.4rem;
+    line-height: 1.3;
+    white-space: nowrap;
+}
+
+.count-tag {
+    background: var(--sand);
+    font-weight: 700;
+    font-size: 1rem;
+    padding: 4px 14px;
+    border-radius: 999px;
+    white-space: nowrap;
+}
+
+/* photo cards, 3 per row */
+.spot-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 20px 16px;
+}
+
+/* no box around it, the photo is the box */
+.spot-card {
+    display: block;
+    position: relative;   /* so the till tag can sit on the photo */
+    line-height: 1.35;
+}
+
+.spot-card img {
+    display: block;
+    width: 100%;
+    aspect-ratio: 3 / 2;
+    object-fit: cover;
+    border: 1px solid #EFE8D8;   /* or the white logos disappear */
+    border-radius: 16px;
+    margin-bottom: 10px;
+}
+
+/* long names stop at 2 lines with ... */
+.spot-card b {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
+}
+
+.spot-card:hover b {
+    text-decoration: underline;
+}
+
+/* price n halal status, 1 line each */
+.spot-info {
+    display: block;
+    color: var(--muted);
+    font-size: 1rem;
+}
+
+/* closing time, on the corner of the photo */
+.till {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    background: #fff;
+    color: var(--green);
+    font-weight: 700;
+    font-size: .95rem;
+    padding: 3px 12px;
+    border-radius: 999px;
+}
+
+.more-open {
+    color: var(--muted);
+    margin-top: 16px;
+}
+
+/* ---------- Group room + Top rated (right bottom) ---------- */
+.dash-extras {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+/* dashed = not ready yet */
+.mini-card {
+    display: flex;
+    gap: 14px;
+    border: 1px dashed #E2D8C3;
+    border-radius: 20px;
+    padding: 18px;
+}
+
+/* group room work already so normal line, not dashed */
+.mini-card.ready {
+    border-style: solid;
+}
+
+.mini-card .ph {
+    font-size: 1.8rem;
+}
+
+.mini-card h3 {
+    font-size: 1.15rem;
+    line-height: 1.3;
+}
+
+.mini-card p {
+    color: var(--muted);
+    font-size: 1rem;
+    margin: 4px 0 10px;
+}
+
+/* just a label, no border, so it dont look like a button */
+.soon-tag {
+    display: inline-block;
+    background: var(--sand);
+    color: var(--ink);
+    font-weight: 700;
+    font-size: .95rem;
+    padding: 4px 14px;
+    border-radius: 999px;
+}
+
+/* rankings page still use these for its list */
+.score {
+    color: var(--muted);
+    font-weight: 700;
+}
+
+/* small laptop n phone: only 2 per row, if not the names get squeezed */
+@media (max-width:1200px) {
+    .spot-grid {
+        grid-template-columns: 1fr 1fr;
+    }
+}
+
+/* ---------- Phone ☰ menu ---------- */
+
+/* the checkbox always hidden, we only click the ☰ label */
+.menu-check {
+    display: none;
+}
+
+/* on laptop dont need the top bar */
+.topbar {
+    display: none;
+}
+
+@media (max-width:760px) {
+    /* phone no space for side by side, so everything stack */
+    .dash {
+        display: block;
+    }
+
+    /* ok so now show the top bar with the ☰ button */
+    .topbar {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 12px 16px;
+        background: var(--paper);
+        border-bottom: 1px solid #EFE8D8;
+    }
+
+    .menu-btn {
+        font-size: 1.6rem;
+        line-height: 1;
+        cursor: pointer;
+    }
+
+    /* sidebar hide first on phone */
+    .sidebar {
+        display: none;
+    }
+
+    /* when checkbox got tick (u tap ☰), sidebar come out. tap again it hide back */
+    .menu-check:checked ~ .sidebar {
+        display: flex;
+    }
+
+    /* logo already in the top bar so dont need 2 */
+    .side-logo {
+        display: none;
+    }
+
+    .dash-main {
+        padding: 24px 16px;
+    }
+
+    .dash-main h1 {
+        font-size: 1.7rem;
+    }
+
+    .dash-open {
+        padding: 16px;
+    }
+
+    /* photo is small on phone, so the tag also smaller */
+    .till {
+        top: 6px;
+        left: 6px;
+        font-size: .8rem;
+        padding: 1px 8px;
+    }
+
+    /* 1 column: decide first (most useful), then places, then the rest */
+    .dash-body {
+        grid-template-columns: 1fr;
+        grid-template-areas:
+            "side"
+            "open"
+            "extras";
+        grid-template-rows: auto;
+    }
+}

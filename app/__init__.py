@@ -1,7 +1,10 @@
 import os
+import random
 from datetime import datetime, timedelta, timezone
 
-from flask import Flask, render_template, url_for
+from flask import Flask, render_template, request, session, url_for
+
+from .foods import FOODS, food_photo, get_food
 
 # Malaysia is 8 hours ahead of UTC
 MALAYSIA_TIME = timezone(timedelta(hours=8))
@@ -61,9 +64,13 @@ def create_app():
     @app.template_global()
     def photo(place):
         """the pic for a place, or None if nobody added one yet.
-        pics go in app/static/places/<id>.jpg (see the README in there).
+        pics r in app/static/places (see the README in there).
         template_global = every template can use photo(place)"""
-        filename = f"places/{place['id']}.jpg"
+        # the normal id is different on every laptop after a sync, but the
+        # osm_id is always the same. so use that, only our own 20 places dont
+        # have it. "way/123" = way-123.jpg bc a file name cant have a /
+        name = place["osm_id"] or str(place["id"])
+        filename = f"places/{name.replace('/', '-')}.jpg"
         if os.path.exists(os.path.join(app.static_folder, filename)):
             return url_for("static", filename=filename)
         return None
@@ -84,9 +91,75 @@ def create_app():
 
     @app.route("/")
     def home():
+        # open the landing page = log out. so every time ppl open the site
+        # they must type email n password again, wont auto login
+        session.clear()
+
         restaurants = db.get_db().execute(
             "SELECT * FROM restaurant ORDER BY id"
         ).fetchall()
-        return render_template("home.html", restaurants=restaurants, is_open=is_open)
+
+        # number for the landing page: how many places open now
+        open_count = 0
+        for r in restaurants:
+            if is_open(r["open_time"], r["close_time"]) == True:
+                open_count += 1
+
+        # user click a food photo = ?food=cafe in the url, so only keep the
+        # cafes. no food or a weird one = keep everything
+        total = len(restaurants)
+        food = request.args.get("food", "")
+        if food in [f["key"] for f in FOODS]:
+            restaurants = [r for r in restaurants if get_food(r)["key"] == food]
+        else:
+            food = ""
+
+        return render_template("home.html", restaurants=restaurants, is_open=is_open,
+                               foods=FOODS, food_photo=food_photo, food=food,
+                               open_count=open_count, total=total)
+
+    from .auth import login_required
+
+    @app.route("/dashboard")
+    @login_required
+    def dashboard():
+        # ok so this is the page u land on after login
+        restaurants = db.get_db().execute(
+            "SELECT * FROM restaurant"
+        ).fetchall()
+
+        # go thru every place n keep the ones that r open right now
+        open_now = []
+        for r in restaurants:
+            if is_open(r["open_time"], r["close_time"]) == True:
+                open_now.append(r)
+
+        # mix the order, so every refresh show 9 different places
+        random.shuffle(open_now)
+
+        # top 5 highest elo, the places nobody vote yet wont show up here
+        top_rated = db.get_db().execute(
+            "SELECT restaurant.name, restaurant_rating.rating"
+            " FROM restaurant_rating"
+            " JOIN restaurant ON restaurant.id = restaurant_rating.restaurant_id"
+            " ORDER BY restaurant_rating.rating DESC LIMIT 5"
+        ).fetchall()
+
+        # numbers for the 3 colour boxes at the top
+        halal_count = 0
+        for r in restaurants:
+            if r["halal_status"] in HALAL_LABELS:
+                halal_count += 1
+        today = datetime.now(MALAYSIA_TIME).strftime("%A, %d %B")
+
+        return render_template("dashboard.html", open_now=open_now, top_rated=top_rated,
+                               food_photo=food_photo,
+                               total=len(restaurants), halal_count=halal_count, today=today)
+
+    @app.route("/rankings")
+    @login_required
+    def rankings():
+        # empty first, the other dev gonna add the rankings stuff here later
+        return render_template("rankings.html")
 
     return app

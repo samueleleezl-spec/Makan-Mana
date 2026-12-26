@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dashboard · Makan Mana</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<!-- Lexend = font made to be easy to read, good for dyslexia. dashboard use this one -->
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=DM+Sans:wght@400;500;700&family=Lexend:wght@400;500;700&display=swap" rel="stylesheet">
+<!-- phosphor icons, just a css file, no js -->
+<link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/regular/style.css">
+<link rel="stylesheet" href="{{ url_for('static', filename='landing.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='dashboard.css') }}">
+</head>
+<body>
+
+<div class="dash">
+
+  <!-- SIDEBAR. page = 'dashboard' so the Dashboard link light up -->
+  {% set page = 'dashboard' %}
+  {% include "_sidebar.html" %}
+
+  <!-- MAIN PART -->
+  <main class="dash-main">
+    <header class="dash-head">
+      <h1>Hi {{ g.user['display_name'] }}, hungry?</h1>
+      <p class="dash-date"><i class="ph ph-calendar-blank" aria-hidden="true"></i>{{ today }}</p>
+    </header>
+
+    <!-- 3 parts: decide (right top), open places (left, the big one), extras (right bottom).
+         on phone they just go 1 by 1: decide, places, extras -->
+    <div class="dash-body">
+
+      <section class="dash-side">
+        <div class="decide-card">
+          <h2>Can't decide?</h2>
+          <p>We'll pick a place for you.</p>
+          <a class="btn btn-dark" href="{{ url_for('decide.form') }}">Decide for me</a>
+        </div>
+
+        <div class="dash-facts">
+          <p class="fact"><i class="ph ph-storefront" aria-hidden="true"></i><b>{{ total }}</b>places around campus</p>
+          <p class="fact"><i class="ph ph-check-circle" aria-hidden="true"></i><b>{{ halal_count }}</b>halal or Muslim-friendly</p>
+        </div>
+      </section>
+
+      <section class="dash-open">
+        <div class="open-head">
+          <h2><i class="ph ph-clock" aria-hidden="true"></i>Open right now</h2>
+          <span class="count-tag">{{ open_now|length }} places</span>
+        </div>
+
+        <!-- 9 = 3 rows of 3, fill up the empty part beside the right side -->
+        <ul class="spot-grid">
+          {% for r in open_now[:9] %}
+            <li>
+              <!-- whole card is a link, click = open google maps -->
+              <a class="spot-card" href="{{ r['map_link'] }}" target="_blank" rel="noopener">
+                <!-- same photo as landing page -->
+                <img src="{{ photo(r) or url_for('static', filename='food/' + food_photo(r)) }}" alt="">
+                <!-- 24:00 look weird so just say 24 hours -->
+                <span class="till">{% if r['close_time'] == '24:00' %}24 hours{% else %}till {{ r['close_time'] }}{% endif %}</span>
+                <b>{{ r['name'] }}</b>
+                <span class="spot-info">{{ r['price'] or '' }}</span>
+                <!-- own line, or "Non-halal" can break into "Non-" n "halal" -->
+                <span class="spot-info">{{ r['halal_status'] }}</span>
+              </a>
+            </li>
+          {% else %}
+            <li>Everything is closed right now.</li>
+          {% endfor %}
+        </ul>
+
+        {% if open_now|length > 9 %}
+          <p class="more-open">+ {{ open_now|length - 9 }} more places are open</p>
+        {% endif %}
+      </section>
+
+      <section class="dash-extras">
+        <div class="mini-card ready">
+          <i class="ph ph-users-three" aria-hidden="true"></i>
+          <div>
+            <h3>Group room</h3>
+            <p>Vote with your friends on where to eat.</p>
+            <a class="btn btn-ghost" href="{{ url_for('room.index') }}">Start a group room</a>
+          </div>
+        </div>
+
+        <!-- top_rated still pass in from the route if want put back -->
+        <div class="mini-card">
+          <i class="ph ph-trophy" aria-hidden="true"></i>
+          <div>
+            <h3>Top rated</h3>
+            <p>The best places from everyone's votes will show here.</p>
+            <span class="soon-tag">Coming soon</span>
+          </div>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+</div>
+
+</body>
+</html>

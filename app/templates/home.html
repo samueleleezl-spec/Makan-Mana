@@ -3,299 +3,184 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Makan Mana – Decide where to eat at MMU Cyberjaya</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<title>Makan Mana - Decide where to eat at MMU Cyberjaya</title>
+<!-- same font as the dashboard -->
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="{{ url_for('static', filename='landing.css') }}">
 </head>
-<body id="top">
+<body class="landing" id="top">
 
-<!-- NAV -->
-<header class="nav">
-  <a class="logo" href="#top"><span class="logo-mark">🍜</span>Makan Mana</a>
-  <nav class="links" aria-label="Main">
-    <a href="#how">How it works</a>
-    <a href="#explore">Food spots</a>
-    <a href="#rankings">Rankings</a>
-    <a href="#group">Group room</a>
-  </nav>
-  <div class="auth">
-    {% if g.user %}
-      {% if g.user['is_admin'] %}
-        <a class="btn btn-ghost" href="{{ url_for('sync.sync') }}">Sync</a>
-      {% endif %}
-      <a class="btn btn-ghost" href="{{ url_for('auth.me') }}">{{ g.user['display_name'] }}</a>
-      <a class="btn btn-solid" href="{{ url_for('auth.logout') }}">Log out</a>
-    {% else %}
-      <a class="btn btn-ghost" href="{{ url_for('auth.login') }}">Log in</a>
-      <a class="btn btn-solid" href="{{ url_for('auth.register') }}">Sign up</a>
-    {% endif %}
+<!-- TOP BAR. it stay on top when u scroll (position: sticky in the css).
+     must be outside of .hero, if not it will scroll away together with it -->
+<header class="nav-bar">
+  <div class="wrap nav">
+    <a class="logo" href="#top"><span class="logo-mark">🍜</span>Makan Mana</a>
+    <nav class="links" aria-label="Main">
+      <a href="#explore">Food spots</a>
+      <a href="#how">How it works</a>
+      <a href="#group">Group room</a>
+      <a href="#rankings">Rankings</a>
+    </nav>
+    <!-- landing page always show log in / sign up only. opening this page log u out anyway (see home() in __init__.py) -->
+    <div class="auth">
+      <a href="{{ url_for('auth.login') }}">Log in</a>
+      <a class="button button-dark" href="{{ url_for('auth.register') }}">Sign up</a>
+    </div>
   </div>
 </header>
 
+<!-- YELLOW PART, with the big plate -->
+<div class="hero">
+  <section class="wrap hero-grid">
+    <div class="hero-words">
+      <h1>Where are we eating?</h1>
+      <p>{{ total }} places around MMU Cyberjaya, and {{ open_count }} are open right now. Let us help you pick one.</p>
+      <!-- need log in first, so if not log in yet it will go to the log in page -->
+      <a class="button" href="{{ url_for('decide.form') }}">Decide for me</a>
+      <a class="button button-white" href="{{ url_for('room.index') }}">Start a group room</a>
+    </div>
+    <!-- its a normal photo, the css cut it into a circle -->
+    <div class="big-plate">
+      <img src="{{ url_for('static', filename='food/plate.jpg') }}" alt="A plate of nasi lemak with egg, chicken and sambal">
+    </div>
+  </section>
+</div>
+
 <main>
 
-<!-- HERO -->
-<section class="hero">
-  <div class="wrap hero-grid">
-    <div class="hero-copy">
-      <h1>Where are we eating?</h1>
-      <p class="lead">Pick, vote and decide where to eat around MMU Cyberjaya in under a minute. No more 30-minute debates. No more Haji Tapah every single day.</p>
-      <div class="cta-row">
-        <a class="btn btn-yellow" href="#group">Start a group room</a>
-        <a class="btn btn-outline" href="#how">Decide for me</a>
-      </div>
-    </div>
-
-    <div class="duel" id="vote">
-      <p class="duel-title">Quick duel: which one tonight?</p>
-      <div class="duel-opts">
-        <label class="duel-opt">
-          <input type="radio" name="duel" checked>
-          <span class="duel-emoji">🍛</span>
-          <strong>Haji Tapah</strong>
-          <small>Malaysian · RM 6–10 · 1 min walk</small>
-          <span class="picked">Your pick</span>
-        </label>
-        <span class="vs">VS</span>
-        <label class="duel-opt">
-          <input type="radio" name="duel">
-          <span class="duel-emoji">🍲</span>
-          <strong>Starbees</strong>
-          <small>Malaysian · RM 5–18 · 5 min walk</small>
-          <span class="picked">Your pick</span>
-        </label>
-      </div>
-      <p class="duel-note">Every vote updates the campus ranking.</p>
-    </div>
-  </div>
-</section>
-
-<!-- THREE WAYS -->
-<section class="sec" id="how">
-  <div class="wrap">
-    <h2>Pick the way that fits your mood</h2>
-    <p class="sub">Not sure where to start? Choose what describes you right now.</p>
-    <div class="modes">
-      <article class="mode m-yellow">
-        <span class="mode-icon">🎲</span>
-        <h3>Eating alone?</h3>
-        <p>Hit one button and we choose for you. Filters like halal and budget still apply.</p>
-        <button class="btn btn-dark" type="button">Decide for me</button>
-      </article>
-      <article class="mode m-green">
-        <span class="mode-icon">⚔️</span>
-        <h3>Can’t choose?</h3>
-        <p>We show you two spots. You pick one. Do it a few times and your favourites rise to the top.</p>
-        <a class="btn btn-yellow" href="#vote">Start voting</a>
-      </article>
-      <article class="mode m-navy">
-        <span class="mode-icon">👯</span>
-        <h3>Eating with friends?</h3>
-        <p>Create a room, send the link to your group chat, and let everyone vote together.</p>
-        <a class="btn btn-yellow" href="#group">Create a room</a>
-      </article>
-    </div>
-  </div>
-</section>
-
 <!-- FOOD SPOTS -->
-<section class="sec sec-sand" id="explore">
-  <div class="wrap">
-    <h2>Browse food spots around campus</h2>
-    <p class="sub">Search, filter and find something that fits your budget and your diet.</p>
+<section class="wrap part" id="explore">
+  <h2>What do you feel like eating?</h2>
 
-    <div class="filters">
-      <input class="search" type="search" placeholder="Search by name or cuisine" aria-label="Search food spots">
-      <div class="chips">
-        <label class="chip"><input type="checkbox" checked>Halal</label>
-        <label class="chip"><input type="checkbox">Vegetarian-friendly</label>
-        <label class="chip"><input type="checkbox">Under RM10</label>
-        <label class="chip"><input type="checkbox">Open now</label>
-        <label class="chip"><input type="checkbox">Malaysian</label>
-        <label class="chip"><input type="checkbox">Korean</label>
-        <label class="chip"><input type="checkbox">Japanese</label>
-        <label class="chip"><input type="checkbox">Western</label>
+  <!-- 6 round photos. click one = page reload with ?food= in the url, so the list below only show that type.
+       click the same one again = show everything -->
+  <div class="foods">
+    {% for f in foods %}
+    <a class="food {% if f.key == food %}picked{% endif %}" href="{% if f.key == food %}?{% else %}?food={{ f.key }}{% endif %}#explore">
+      <img src="{{ url_for('static', filename='food/' + f.photos[0]) }}" alt="">
+      <b>{{ f.name }}</b>
+    </a>
+    {% endfor %}
+  </div>
+
+  <!-- how many places to show, comes from ?show= in the url. no show = 8 -->
+  {% set show = request.args.get('show', 8)|int(8) %}
+  <div class="spots" id="spot-list">
+    <!-- [:show] = only take the first few from the list -->
+    {% for r in restaurants[:show] %}
+    <article class="spot">
+      <!-- use the real photo if we have it (static/places), if not then the food type photo -->
+      <img src="{{ photo(r) or url_for('static', filename='food/' + food_photo(r)) }}" alt="" loading="lazy">
+      <div>
+        <h3>{{ r['name'] }}</h3>
+        <p>{{ r['cuisine'] }}{% if r['price'] %}, {{ r['price'] }}{% endif %}</p>
+        <p>{{ r['opening_hours'] or 'Hours not listed' }}</p>
+        <p class="spot-end">
+          {% set open_now = is_open(r['open_time'], r['close_time']) %}
+          {% if open_now == True %}
+            <b class="open-now">Open</b>
+          {% elif open_now == False %}
+            <b class="closed-now">Closed</b>
+          {% endif %}
+          <span>{{ r['halal_status'] }}</span>
+          <a href="{{ r['map_link'] }}" target="_blank" rel="noopener">Map</a>
+        </p>
       </div>
-    </div>
+    </article>
+    {% endfor %}
+  </div>
 
-    <div class="cards" id="spot-list">
-      {% for r in restaurants %}
-      <article class="spot" {% if loop.index > 4 %}hidden{% endif %}>
-        <div class="photo"></div>
-        <div class="spot-body">
-          <div class="tags">
-            <span class="tag">{{ r['cuisine'] }}</span>
-            {% if r['halal_status'] in ['Not confirmed', 'Non-halal'] %}
-              <span class="tag">{{ r['halal_status'] }}</span>
-            {% else %}
-              <span class="tag tag-halal">{{ r['halal_status'] }}</span>
-            {% endif %}
-          </div>
-          <h3>{{ r['name'] }}</h3>
-          <ul class="facts">
-            {% set open_now = is_open(r['open_time'], r['close_time']) %}
-            {% if open_now == True %}
-              <li class="open-now">🟢 Open now</li>
-            {% elif open_now == False %}
-              <li class="closed-now">🔴 Closed</li>
-            {% endif %}
-            {% if r['price'] %}
-              <li>💰 {{ r['price'] }}</li>
-            {% endif %}
-            <li>🕗 {{ r['opening_hours'] or 'Hours not listed' }}</li>
-          </ul>
-          <a class="btn btn-line" href="{{ r['map_link'] }}" target="_blank" rel="noopener">View on map</a>
-        </div>
-      </article>
-      {% endfor %}
-    </div>
-
-    <div class="center">
-      {% if restaurants|length > 4 %}
-        <button class="btn btn-outline" type="button" id="more-btn">More</button>
-      {% endif %}
-      <button class="btn btn-dark" type="button">Suggest a new spot</button>
-    </div>
-
-    <script>
-      // first 4 cards show on load, every click on More shows 12 more (3 rows)
-      const moreBtn = document.getElementById("more-btn");
-      if (moreBtn) {
-        moreBtn.addEventListener("click", function () {
-          const hiddenCards = document.querySelectorAll("#spot-list .spot[hidden]");
-          for (let i = 0; i < 12 && i < hiddenCards.length; i++) {
-            hiddenCards[i].hidden = false;
-          }
-          if (hiddenCards.length <= 12) {
-            moreBtn.remove();
-          }
-        });
-      }
-    </script>
+  <div class="more">
+    <!-- food={{ food }} so it remember which type u clicked -->
+    <!-- more = reload page with 12 more places, #spot-list so it jump back here not the top -->
+    {% if restaurants|length > show %}
+      <a class="button button-white" href="?food={{ food }}&show={{ show + 12 }}#spot-list">More</a>
+    {% endif %}
+    <!-- less = back to only 8 places, only show after user click more -->
+    {% if show > 8 %}
+      <a class="button button-white" href="?food={{ food }}&show=8#spot-list">Less</a>
+    {% endif %}
+    <p>Photos show the logo or the type of food, not the actual shop.</p>
   </div>
 </section>
 
-<!-- RANKINGS -->
-<section class="sec" id="rankings">
-  <div class="wrap">
-    <h2>See what MMU is really eating</h2>
-    <p class="sub">Rankings come from head-to-head votes. The more people vote, the more accurate they get.</p>
-
-    <div class="tabs">
-      <input type="radio" name="rank" id="t1" checked>
-      <input type="radio" name="rank" id="t2">
-      <input type="radio" name="rank" id="t3">
-
-      <div class="tabbar">
-        <label for="t1">Campus leaderboard</label>
-        <label for="t2">My ranking</label>
-        <label for="t3">By cuisine</label>
-      </div>
-
-      <div class="panels">
-        <div class="panel" id="p1">
-          <ol class="board">
-            <!-- Food name goes in each empty <span class="nm"></span>. -->
-            <li><span class="pos">1</span><span class="nm">Starbees</span><span class="bar"><i style="width:94%"></i></span><span class="elo">777</span></li>
-            <li><span class="pos">2</span><span class="nm">Haji Tapah</span><span class="bar"><i style="width:86%"></i></span><span class="elo">677</span></li>
-            <li><span class="pos">3</span><span class="nm">Mcdonalds</span><span class="bar"><i style="width:78%"></i></span><span class="elo">667</span></li>
-            <li><span class="pos">4</span><span class="nm">Mixue</span><span class="bar"><i style="width:66%"></i></span><span class="elo">67</span></li>
-            <li><span class="pos">5</span><span class="nm">Ayam Gepuk</span><span class="bar"><i style="width:58%"></i></span><span class="elo">6 </span></li>
-          </ol>
-          <p class="foot-note">Score = ELO rating from all student votes.</p>
-        </div>
-
-        <div class="panel" id="p2">
-          <ol class="board">
-            <!-- Food name goes in each empty <span class="nm"></span>. -->
-            <li><span class="pos">1</span><span class="nm"></span><span class="bar"><i style="width:92%"></i></span><span class="elo">8 visits</span></li>
-            <li><span class="pos">2</span><span class="nm"></span><span class="bar"><i style="width:70%"></i></span><span class="elo">6 visits</span></li>
-            <li><span class="pos">3</span><span class="nm"></span><span class="bar"><i style="width:40%"></i></span><span class="elo">3 visits</span></li>
-          </ol>
-          <p class="foot-note">Built from your votes and visits. <button class="link-btn" type="button">Edit my list</button></p>
-        </div>
-
-        <div class="panel" id="p3">
-          <div class="cuisines">
-            <div class="cz"><span>🍛</span><h4>Malaysian</h4><p></p></div>
-            <div class="cz"><span>🍲</span><h4>Korean</h4><p></p></div>
-            <div class="cz"><span>🍜</span><h4>Japanese</h4><p></p></div>
-            <div class="cz"><span>🍔</span><h4>Western</h4><p></p></div>
-          </div>
-          <p class="foot-note">The #1 spot in each cuisine right now.</p>
-        </div>
-      </div>
-    </div>
-  </div>
-</section>
-
-<! Group ROOM !>
-<section class="sec sec-navy" id="group">
-  <div class="wrap group-grid">
-    <div class="group-copy">
-      <h2>Eat together, argue less</h2>
-      <p class="sub">Your group chat gets a decision in minutes, not half an hour.</p>
-      <ol class="steps">
-        <li><strong>Create a room.</strong> You become the group leader.</li>
-        <li><strong>Share the link</strong> in your group chat.</li>
-        <li><strong>Add requirements</strong> like halal or vegetarian-friendly. Spots that don’t fit are hidden automatically.</li>
-        <li><strong>Everyone votes</strong> on what’s left.</li>
-        <li><strong>See the winner</strong> and go eat.</li>
+<!-- HOW IT WORKS. alone on the left, group on the right -->
+<section class="wrap part" id="how">
+  <h2>Two ways to decide</h2>
+  <div class="ways">
+    <div class="way">
+      <img src="{{ url_for('static', filename='food/asian3.webp') }}" alt="One bowl of beef noodle soup" loading="lazy">
+      <h3>Eating alone</h3>
+      <ol>
+        <li>Choose your budget, and tick halal if you need it.</li>
+        <li>We show you 2 places.</li>
+        <li>Pick one, or ask for 2 more.</li>
       </ol>
-      <button class="btn btn-yellow" type="button">Create a room</button>
+      <a class="button" href="{{ url_for('decide.form') }}">Decide for me</a>
     </div>
 
-    <div class="room" aria-label="Example group room">
-      <div class="room-head">
-        <strong>Friday Lunch Squad</strong>
-        <span class="live">Voting open</span>
-      </div>
-      <div class="share">
-        <input type="text" value="makanmana.my/room/x7k2" readonly aria-label="Room link">
-        <button class="btn btn-yellow btn-sm" type="button">Copy link</button>
-      </div>
-      <div class="people">
-        <span class="av a1">A</span><span class="av a2">J</span><span class="av a3">S</span><span class="av a4">+2</span>
-        <small>5 friends joined</small>
-      </div>
-      <div class="reqs">
-        <small>Requirements for this room</small>
-        <span class="tag tag-halal">Halal</span><span class="tag tag-veg">Vegetarian-friendly</span>
-      </div>
-      <ul class="votes">
-        <li><span>🍛 Haji Tapah</span><span class="vbar"><i style="width:80%"></i></span><b>4</b></li>
-        <li><span>🍲 Starbees</span><span class="vbar"><i style="width:40%"></i></span><b>2</b></li>
-        <li><span>🍔 Deen Cafe</span><span class="vbar"><i style="width:20%"></i></span><b>1</b></li>
-      </ul>
-      <p class="hidden-note">2 spots hidden because they don’t match everyone’s needs.</p>
+    <div class="way" id="group">
+      <img src="{{ url_for('static', filename='food/other3.webp') }}" alt="A table full of dishes to share" loading="lazy">
+      <h3>Eating with friends</h3>
+      <ol>
+        <li>Make a room and send the code to your group chat.</li>
+        <li>Everyone votes between 2 places at a time.</li>
+        <li>The place your group likes most wins.</li>
+      </ol>
+      <a class="button" href="{{ url_for('room.index') }}">Start a group room</a>
     </div>
   </div>
 </section>
 
-<!-- FINAL CTA -->
-<section class="cta-band">
+<!-- RANKINGS. not real votes yet, just example.
+     number 1 is first here, but the css flip it so number 1 is on the right -->
+<section class="rank-part" id="rankings">
   <div class="wrap">
-    <h2>Ready to stop arguing about lunch?</h2>
-    <div class="cta-row center-row">
-      {% if g.user %}
-        <a class="btn btn-dark" href="{{ url_for('auth.me') }}">My account</a>
-      {% else %}
-        <a class="btn btn-dark" href="{{ url_for('auth.register') }}">Sign up</a>
-        <a class="btn btn-outline-dark" href="{{ url_for('auth.login') }}">Sign in</a>
-      {% endif %}
+    <div class="rank-words">
+      <h2>What MMU likes most</h2>
+      <p>Every vote changes a place's score. These scores are only an example for now.</p>
     </div>
+    <!-- example only, so the names n pics r typed by hand. pics r in static/places -->
+    <ol class="ranks">
+      <li>
+        <span class="rank-no">1</span>
+        <img src="{{ url_for('static', filename='places/starbees.jpg') }}" alt="">
+        <b>Starbees</b>
+        <span>777 points</span>
+      </li>
+      <li>
+        <span class="rank-no">2</span>
+        <img src="{{ url_for('static', filename='places/haji-tapah.jpg') }}" alt="">
+        <b>Haji Tapah</b>
+        <span>677 points</span>
+      </li>
+      <li>
+        <span class="rank-no">3</span>
+        <img src="{{ url_for('static', filename='places/way-1079882737.jpg') }}" alt="">
+        <b>Mcdonalds</b>
+        <span>667 points</span>
+      </li>
+      <li>
+        <span class="rank-no">4</span>
+        <img src="{{ url_for('static', filename='places/node-12797531348.jpg') }}" alt="">
+        <b>Mixue</b>
+        <span>67 points</span>
+      </li>
+      <li>
+        <span class="rank-no">5</span>
+        <img src="{{ url_for('static', filename='places/ayam-gepuk.jpg') }}" alt="">
+        <b>Ayam Gepuk</b>
+        <span>6 points</span>
+      </li>
+    </ol>
   </div>
 </section>
 
 </main>
 
 <footer class="footer">
-  <div class="wrap foot-row">
-    <a class="logo" href="#top"><span class="logo-mark">🍜</span>Makan Mana</a>
-    <p>Made by MMU students, made for MMU students.</p>
-  </div>
+  <p class="wrap">Made by MMU students, made for MMU students.
+    <a href="{{ url_for('static', filename='places/credits.txt') }}">Photo credits</a></p>
 </footer>
 
 </body>
