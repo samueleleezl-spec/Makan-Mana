@@ -1,0 +1,36 @@
+{% extends "admin/layout.html" %}
+{% block content %}
+<header class="dash-head">
+  <h1>Restaurants</h1>
+  <a class="btn btn-main" href="{{ url_for('admin.add') }}">Add a restaurant</a>
+</header>
+
+<!-- method get = the word go into the url (?search=zus), so no javascript needed -->
+<form class="admin-search" method="get" role="search">
+  <input type="search" name="search" value="{{ search }}" placeholder="Restaurant name" aria-label="Search by restaurant name">
+  <button class="btn btn-ghost" type="submit">Search</button>
+</form>
+
+<p class="admin-tip">
+  {{ places|length }} {{ 'place' if places|length == 1 else 'places' }}
+  {% if search %}
+    with "{{ search }}" in the name. <a href="{{ url_for('admin.restaurants') }}">Show all</a>
+  {% endif %}
+</p>
+
+{% if places %}
+<ul class="admin-list">
+  {% for r in places %}
+    <li>
+      <div>
+        <b>{{ r['name'] }}</b>
+        <span class="spot-info">{{ r['price'] or 'No price yet' }}, {{ r['halal_status'] }}</span>
+        <span class="spot-info">{{ r['opening_hours'] or 'Hours not listed' }}</span>
+      </div>
+      {# aria-label = screen reader say "Edit 10gram" n not just "Edit" 115 times #}
+      <a class="btn btn-ghost" href="{{ url_for('admin.edit', place_id=r['id']) }}" aria-label="Edit {{ r['name'] }}">Edit</a>
+    </li>
+  {% endfor %}
+</ul>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,121 @@
+/* admin pages only. colours come from landing.css, sidebar from dashboard.css */
+
+/* put everything in the middle. margin auto = same empty space left n right */
+.admin-main {
+    width: 100%;
+    max-width: 800px;
+    margin: 0 auto;
+}
+
+/* main button here is burgundy, bc the page is peach already */
+.btn-main {
+    background: var(--burgundy);
+    color: #fff;
+}
+
+.admin-msg {
+    background: var(--card);
+    border: 2px solid var(--burgundy);
+    border-radius: 12px;
+    padding: 12px 16px;
+    margin-bottom: 20px;
+    font-weight: 700;
+}
+
+.admin-tip {
+    color: var(--muted);
+    font-size: 1rem;
+}
+
+.admin-tip a {
+    color: var(--ink);
+    text-decoration: underline;
+}
+
+/* ---------- Search bar ---------- */
+/* box take all the space, button stay on the right */
+.admin-search {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 12px;
+}
+
+.admin-search .btn {
+    font-size: 1rem;
+}
+
+/* ---------- The list ---------- */
+.admin-list {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 20px;
+    padding: 0 24px;
+    margin-top: 16px;
+}
+
+/* name on the left, edit button on the right */
+.admin-list li {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 16px 0;
+}
+
+/* line between 2 places, so the first one dont have */
+.admin-list li + li {
+    border-top: 1px solid var(--line);
+}
+
+/* ---------- The form ---------- */
+.admin-form {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 20px;
+    padding: 8px 24px 24px;
+    margin-top: 20px;
+}
+
+.admin-form label {
+    display: block;
+    font-weight: 700;
+    margin: 18px 0 6px;
+}
+
+/* search bar use the same box style */
+.admin-search input,
+.admin-form input,
+.admin-form select {
+    width: 100%;
+    font: inherit;
+    color: var(--ink);
+    background: #fff;
+    border: 1px solid var(--muted);
+    border-radius: 12px;
+    padding: 12px 14px;
+}
+
+.admin-main ::placeholder {
+    color: var(--muted);
+}
+
+/* the 2 times side by side */
+.admin-times {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+}
+
+.admin-form .admin-tip {
+    margin-top: 8px;
+}
+
+.admin-buttons {
+    display: flex;
+    gap: 12px;
+    margin-top: 28px;
+}
+
+.admin-buttons .btn {
+    font-size: 1rem;
+}

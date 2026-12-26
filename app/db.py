@@ -42,7 +42,7 @@ def init_restaurants_command():
 @click.command("make-admin")
 @click.argument("email")
 def make_admin_command(email):
-    """lets a developer use the /sync page. run: flask --app run make-admin your@email.com"""
+    """lets a developer use the /sync n /admin pages. run: flask --app run make-admin your@email.com"""
     db = get_db()
     changed = db.execute("UPDATE user SET is_admin = 1 WHERE email = ?", (email,)).rowcount
     db.commit()

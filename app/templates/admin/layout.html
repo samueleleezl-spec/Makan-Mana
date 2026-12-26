@@ -1,0 +1,30 @@
+<!-- the outside part of every admin page (fonts, css, sidebar). list.html n form.html only fill in the middle -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Restaurants · Makan Mana</title>
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/regular/style.css">
+<link rel="stylesheet" href="{{ url_for('static', filename='landing.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='dashboard.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='admin.css') }}">
+</head>
+<body>
+
+<div class="dash">
+  {% set page = 'admin' %}
+  {% include "_sidebar.html" %}
+
+  <main class="dash-main admin-main">
+    <!-- the "saved" message or what u typed wrong -->
+    {% for msg in get_flashed_messages() %}
+      <p class="admin-msg" role="status">{{ msg }}</p>
+    {% endfor %}
+    {% block content %}{% endblock %}
+  </main>
+</div>
+
+</body>
+</html>
