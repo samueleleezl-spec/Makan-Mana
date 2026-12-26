@@ -1,4 +1,4 @@
-/* dashboard page. the colours (var(--red) etc) n buttons come from landing.css */
+/* dashboard page. the colours (var(--peach) etc) n buttons come from landing.css */
 
 /* sidebar on the left, main stuff on the right */
 .dash {
@@ -25,8 +25,13 @@
 }
 
 /* colour rule for this page: burgundy sidebar n decide box, peach page, light boxes.
-   RED only for the main button n where u are now.
+   no red here, it dont match the burgundy. on burgundy the main thing is PEACH.
    less colour = less noise = easier to read */
+
+/* logo is red on landing page, but peach here */
+.dash .logo-mark {
+    background: var(--peach);
+}
 
 /* ---------- Sidebar ---------- */
 .sidebar {
@@ -59,7 +64,8 @@
 /* the page ur on right now */
 .side-links .active,
 .side-links .active:hover {
-    background: var(--red);
+    background: var(--peach);
+    color: var(--ink);
 }
 
 /* push log out all the way to the bottom */
@@ -166,7 +172,7 @@
 .fact .ph {
     font-size: 1.5rem;
     margin-bottom: 6px;
-    color: var(--red);
+    color: var(--burgundy);
 }
 
 .fact b {

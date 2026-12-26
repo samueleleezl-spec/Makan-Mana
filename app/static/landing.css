@@ -92,9 +92,9 @@ h4 {
     border-color: currentColor;
 }
 
-.btn-red {
-    background: var(--red);
-    color: #fff;
+.btn-peach {
+    background: var(--peach);
+    color: var(--ink);
 }
 
 .logo {
@@ -129,9 +129,12 @@ h4 {
     }
 }
 
+/* some ppl turn off motion on their laptop/phone (it make them dizzy), so nothing move for them */
 @media (prefers-reduced-motion:reduce) {
-    * {
+    *,
+    *::before {
         transition: none !important;
+        animation: none !important;
     }
 }
 
@@ -236,12 +239,35 @@ h4 {
 
 /* ---------- First part, with the big plate ---------- */
 .hero {
-    /* on phone the plate stick out at the bottom, so cut it */
+    position: relative;
+    /* on phone the plate stick out at the bottom, so cut it.
+       also cut the moving background */
     overflow: hidden;
+}
+
+/* the moving background. empty box behind the words, full of plates (2 rings
+   each), like looking down at a table. its 240px bigger than the burgundy part
+   so when it move u never see the edge */
+.hero::before {
+    --plate: radial-gradient(circle, transparent 44px, #6E1A2C 45px 47px, transparent 48px 66px, #6E1A2C 67px 70px, transparent 71px);
+    content: "";
+    position: absolute;
+    inset: 0 -240px -240px 0;
+    /* same plate 2 times, the second one sit in the gaps of the first */
+    background: var(--plate), var(--plate) 120px 120px;
+    background-size: 240px 240px;
+    animation: drift 16s linear infinite;
+}
+
+/* the plates repeat every 240px, so move exactly 240px then start again =
+   look like it never stop */
+@keyframes drift {
+    to { transform: translate(-240px, -240px); }
 }
 
 /* minmax(0, 1fr) = both sides stay half half, the big plate cant push the words */
 .hero-grid {
+    position: relative;   /* so the words n photo stay on top of the moving plates */
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     align-items: center;
