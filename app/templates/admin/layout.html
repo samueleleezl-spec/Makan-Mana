@@ -1,4 +1,5 @@
-<!-- the outside part of every admin page (fonts, css, sidebar). list.html n form.html only fill in the middle -->
+<!-- the outside part of every admin page n the Add Restaurant page (fonts, css, sidebar).
+     list.html, form.html n add.html only fill in the middle -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -14,10 +15,11 @@
 <body>
 
 <div class="dash">
-  {% set page = 'admin' %}
+  <!-- which sidebar link light up. add.py send page = 'add', the rest is admin -->
+  {% set page = page or 'admin' %}
   {% include "_sidebar.html" %}
 
-  <main class="dash-main admin-main">
+  <main class="dash-main admin-main {% block main_class %}{% endblock %}">
     <!-- the "saved" message or what u typed wrong -->
     {% for msg in get_flashed_messages() %}
       <p class="admin-msg" role="status">{{ msg }}</p>

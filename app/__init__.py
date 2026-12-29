@@ -54,6 +54,9 @@ def create_app():
     from . import admin
     app.register_blueprint(admin.bp)
 
+    from . import add
+    app.register_blueprint(add.bp)
+
     from . import decide
     app.register_blueprint(decide.bp)
 

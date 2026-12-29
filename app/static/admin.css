@@ -1,4 +1,4 @@
-/* admin pages only. colours come from landing.css, sidebar from dashboard.css */
+/* admin pages n the Add Restaurant page. colours come from landing.css, sidebar from dashboard.css */
 
 /* put everything in the middle. margin auto = same empty space left n right */
 .admin-main {
@@ -42,6 +42,39 @@
 
 .admin-search .btn {
     font-size: 1rem;
+}
+
+/* ---------- Add Restaurant page ---------- */
+/* everything in the middle of the page. justify-content = up n down, text-align = left n right */
+.add-page {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    text-align: center;
+}
+
+/* the list stay left, bc the Map button is on the right */
+.add-page .admin-list {
+    text-align: left;
+}
+
+/* phone: 60px is the top bar, the rest of the screen is for the page */
+@media (max-width:760px) {
+    .add-page {
+        min-height: calc(100vh - 60px);
+    }
+}
+
+.add-text {
+    margin: 12px 0 20px;
+}
+
+.add-ready {
+    margin-top: 24px;
+}
+
+.add-tip {
+    margin-top: 16px;
 }
 
 /* ---------- The list ---------- */

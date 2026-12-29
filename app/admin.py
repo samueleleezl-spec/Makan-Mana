@@ -66,6 +66,20 @@ def find_error(place):
     return None
 
 
+def save_new(place):
+    """put a new restaurant in the database. add.py use this one too"""
+    db = get_db()
+    # :name = take "name" from the place dictionary
+    db.execute(
+        "INSERT INTO restaurant (name, cuisine, price, halal_status, opening_hours,"
+        " open_time, close_time, map_link)"
+        " VALUES (:name, :cuisine, :price, :halal_status, :opening_hours,"
+        " :open_time, :close_time, :map_link)",
+        place,
+    )
+    db.commit()
+
+
 @bp.route("/")
 def restaurants():
     # what u type in the search bar. it come from the url, like /admin/?search=zus
@@ -89,16 +103,7 @@ def add():
         place = read_form()
         error = find_error(place)
         if error is None:
-            db = get_db()
-            # :name = take "name" from the place dictionary
-            db.execute(
-                "INSERT INTO restaurant (name, cuisine, price, halal_status, opening_hours,"
-                " open_time, close_time, map_link)"
-                " VALUES (:name, :cuisine, :price, :halal_status, :opening_hours,"
-                " :open_time, :close_time, :map_link)",
-                place,
-            )
-            db.commit()
+            save_new(place)
             flash(f"{place['name']} added")
             return redirect(url_for("admin.restaurants"))
         flash(error)

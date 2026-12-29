@@ -55,6 +55,7 @@
     padding: 10px 14px;
     border-radius: 12px;
     font-weight: 500;
+    white-space: nowrap;   /* "Add Restaurant" stay in 1 line */
 }
 
 .side-links a:hover {
