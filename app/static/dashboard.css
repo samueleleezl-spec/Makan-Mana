@@ -3,7 +3,7 @@
 /* sidebar on the left, main stuff on the right */
 .dash {
     display: grid;
-    grid-template-columns: 240px 1fr;
+    grid-template-columns: 285px 1fr;   /* 285 so "Manage Restaurant" fit in 1 line */
     min-height: 100vh;
 
     /* dyslexia friendly text for whole dashboard:
@@ -341,6 +341,19 @@
     }
 }
 
+/* small window: 2 columns dont fit beside the sidebar */
+@media (max-width:1000px) {
+    /* 1 column: decide first (most useful), then places, then the rest */
+    .dash-body {
+        grid-template-columns: 1fr;
+        grid-template-areas:
+            "side"
+            "open"
+            "extras";
+        grid-template-rows: auto;
+    }
+}
+
 /* ---------- Phone ☰ menu ---------- */
 
 /* the checkbox always hidden, we only click the ☰ label */
@@ -406,15 +419,5 @@
         left: 6px;
         font-size: .8rem;
         padding: 1px 8px;
-    }
-
-    /* 1 column: decide first (most useful), then places, then the rest */
-    .dash-body {
-        grid-template-columns: 1fr;
-        grid-template-areas:
-            "side"
-            "open"
-            "extras";
-        grid-template-rows: auto;
     }
 }

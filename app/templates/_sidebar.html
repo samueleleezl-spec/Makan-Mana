@@ -18,16 +18,15 @@
     <!-- group rooms work now, so this one is a real link (it used to be in the top bar) -->
     <a href="{{ url_for('room.index') }}"><i class="ph ph-users-three" aria-hidden="true"></i>Rooms</a>
     <a {% if page == 'rankings' %}class="active"{% endif %} href="{{ url_for('rankings') }}"><i class="ph ph-trophy" aria-hidden="true"></i>Rankings</a>
-    <!-- only normal ppl see this. admin add from the Restaurants page -->
-    {% if not g.user['is_admin'] %}
-      <a {% if page == 'add' %}class="active"{% endif %} href="{{ url_for('add.check') }}"><i class="ph ph-plus-circle" aria-hidden="true"></i>Add Restaurant</a>
-    {% endif %}
-    <a href="{{ url_for('auth.me') }}"><i class="ph ph-user" aria-hidden="true"></i>Profile</a>
-    <!-- only admin can see these 2 -->
+    <!-- only admin can see Manage Restaurant n Sync -->
     {% if g.user['is_admin'] %}
-      <a {% if page == 'admin' %}class="active"{% endif %} href="{{ url_for('admin.restaurants') }}"><i class="ph ph-storefront" aria-hidden="true"></i>Restaurants</a>
+      <a {% if page == 'admin' %}class="active"{% endif %} href="{{ url_for('admin.restaurants') }}"><i class="ph ph-storefront" aria-hidden="true"></i>Manage Restaurant</a>
+    {% endif %}
+    <a {% if page == 'add' %}class="active"{% endif %} href="{{ url_for('add.check') }}"><i class="ph ph-plus-circle" aria-hidden="true"></i>Add Restaurant</a>
+    {% if g.user['is_admin'] %}
       <a href="{{ url_for('sync.sync') }}"><i class="ph ph-arrows-clockwise" aria-hidden="true"></i>Sync</a>
     {% endif %}
+    <a href="{{ url_for('auth.me') }}"><i class="ph ph-user" aria-hidden="true"></i>Profile</a>
   </nav>
 
   <a class="btn btn-ghost side-logout" href="{{ url_for('auth.logout') }}"><i class="ph ph-sign-out" aria-hidden="true"></i>Log out</a>

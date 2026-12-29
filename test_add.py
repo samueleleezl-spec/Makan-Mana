@@ -38,11 +38,11 @@ assert "/auth/login" in c.get("/add/").headers["Location"]
 assert "/auth/login" in c.post("/add/form", data=good).headers["Location"]
 assert count("Test Mamak") == 0
 
-# normal user can see it in the sidebar, but still cannot open the admin one
+# normal user can see it in the sidebar, but still cannot open the manage one
 c.post("/auth/register", data={"email": "a@test.com", "display_name": "a", "password": "abc123"})
 c.post("/auth/login", data={"email": "a@test.com", "password": "abc123"})
 assert b'href="/add/"' in c.get("/dashboard").data
-assert c.get("/admin/add").status_code == 403
+assert c.get("/admin/").status_code == 403
 
 # nothing typed yet = no button
 assert READY not in c.get("/add/").data
@@ -75,10 +75,10 @@ assert b"already in our database" in c.post("/add/form", data={**good, "name": "
 assert count("Test Mamak") == 1 and count("test mamak") == 0
 assert READY not in c.get("/add/?search=Test Mamak").data
 
-# admin use the Restaurants page, so they dont see this link
+# admin can see it too
 with app.app_context():
     app.test_cli_runner().invoke(args=["make-admin", "a@test.com"])
-assert b'href="/add/"' not in c.get("/dashboard").data
+assert b'href="/add/"' in c.get("/dashboard").data
 
 os.remove(db_path)
 print("add restaurant works: search first, form, no doubles")
