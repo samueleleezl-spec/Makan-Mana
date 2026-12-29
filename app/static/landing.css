@@ -129,16 +129,6 @@ h4 {
     }
 }
 
-/* some ppl turn off motion on their laptop/phone (it make them dizzy), so nothing move for them */
-@media (prefers-reduced-motion:reduce) {
-    *,
-    *::before {
-        transition: none !important;
-        animation: none !important;
-    }
-}
-
-
 /* ==================================================
    PART 2: LANDING PAGE ONLY (home.html)
    colours: burgundy big areas, peach in the middle, red for buttons
