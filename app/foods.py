@@ -1,11 +1,11 @@
 """food types for the landing page (the round photos u can click).
 
-soons data has like 50 different cuisines, too many to show. so i group
+My restaurant data has like 50 different cuisines, too many to show. so i group
 them into 6. if any of the words is inside the cuisine, its that type.
 goes from top to bottom n the first one that match wins, "other" is last
 bc it takes whatever is left.
 
-photos are in app/static/food. all free ones (CC0 = no need to credit),
+photos are in app/static/food. all free ones,
 from wikimedia, rawpixel n stocksnap.
 the 1st one is the round photo, the cards take turns using all of them.
 some shops here r halal so dont put pork or bacon photos
