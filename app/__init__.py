@@ -2,7 +2,7 @@ import os
 import random
 from datetime import datetime, timedelta, timezone
 
-from flask import Flask, render_template, request, session, url_for
+from flask import Flask, g, render_template, request, session, url_for
 
 from .foods import FOODS, food_photo, get_food
 
@@ -122,6 +122,7 @@ def create_app():
                                open_count=open_count, total=total)
 
     from .auth import login_required
+    from .rankings import get_global_rankings, get_personal_rankings
 
     @app.route("/dashboard")
     @login_required
@@ -162,7 +163,9 @@ def create_app():
     @app.route("/rankings")
     @login_required
     def rankings():
-        # empty first, the other dev gonna add the rankings stuff here later
-        return render_template("rankings.html")
+        # the lists come from rankings.py
+        return render_template("rankings.html",
+                               ranking=get_global_rankings(),
+                               personal=get_personal_rankings(g.user["id"]))
 
     return app

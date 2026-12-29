@@ -11,6 +11,20 @@
 <link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/regular/style.css">
 <link rel="stylesheet" href="{{ url_for('static', filename='landing.css') }}">
 <link rel="stylesheet" href="{{ url_for('static', filename='dashboard.css') }}">
+<style>
+  /* 2 boxes side by side, global on the left and mine on the right */
+  .rankings{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:start}
+  /* dashboard.css puts every dash-open in the same spot, so turn that off or they overlap */
+  .rankings .dash-open{grid-area:auto}
+  /* 1 row = number, name, elo */
+  .rank-list li{display:flex;gap:12px;padding:10px 0;border-top:1px solid var(--line)}
+  .rank-list .num{flex:none;width:2.2em;color:var(--muted)}
+  .rank-list .place{flex:1;min-width:0;font-weight:500}
+  .rank-list .score{flex:none}
+  .rank-note{color:var(--muted);font-size:1rem;margin-bottom:12px}
+  /* small screens cant fit 2, so they go on top of each other */
+  @media (max-width:1000px){.rankings{grid-template-columns:1fr}}
+</style>
 </head>
 <body>
 
@@ -21,7 +35,55 @@
   {% include "_sidebar.html" %}
 
   <main class="dash-main">
-    <!-- empty first. other dev will put the rankings stuff in here -->
+    <header class="dash-head">
+      <h1>Rankings</h1>
+    </header>
+
+    <div class="rankings">
+
+      <section class="dash-open">
+        <div class="open-head">
+          <h2><i class="ph ph-trophy" aria-hidden="true"></i>Global ranking</h2>
+          <span class="count-tag">{{ ranking|length }} places</span>
+        </div>
+        {% if ranking %}
+          <p class="rank-note">Everyone's votes, highest Elo first.</p>
+          <ol class="rank-list">
+            {% for p in ranking %}
+              <li>
+                <span class="num">{{ loop.index }}.</span>
+                <span class="place">{{ p['name'] }}</span>
+                <span class="score">{{ p['rating'] }}</span>
+              </li>
+            {% endfor %}
+          </ol>
+        {% else %}
+          <p class="rank-note">Nobody has voted yet.</p>
+        {% endif %}
+      </section>
+
+      <section class="dash-open">
+        <div class="open-head">
+          <h2><i class="ph ph-user" aria-hidden="true"></i>My ranking</h2>
+          <span class="count-tag">{{ personal|length }} places</span>
+        </div>
+        {% if personal %}
+          <p class="rank-note">Only your votes, your top restaurants first.</p>
+          <ol class="rank-list">
+            {% for p in personal %}
+              <li>
+                <span class="num">{{ loop.index }}.</span>
+                <span class="place">{{ p['name'] }}</span>
+                <span class="score">{{ p['rating'] }}</span>
+              </li>
+            {% endfor %}
+          </ol>
+        {% else %}
+          <p class="rank-note">You haven't voted yet. Play a group room or use Decide for me first.</p>
+        {% endif %}
+      </section>
+
+    </div>
   </main>
 
 </div>
