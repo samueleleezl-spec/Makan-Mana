@@ -1,6 +1,3 @@
-/* rankings page only. colours come from landing.css, boxes n sidebar from dashboard.css */
-
-/* 2 boxes side by side, global on the left and mine on the right */
 .rankings {
     display: grid;
     grid-template-columns: 1fr 1fr;
@@ -8,19 +5,16 @@
     align-items: start;
 }
 
-/* dashboard.css puts every dash-open in the same spot, so turn that off or they overlap */
 .rankings .dash-open {
     grid-area: auto;
 }
 
-/* the small text under the title */
 .rank-note {
     color: var(--muted);
     font-size: 1rem;
     margin-bottom: 12px;
 }
 
-/* 1 row = number, name, elo */
 .rank-list li {
     display: flex;
     gap: 12px;
@@ -34,7 +28,6 @@
     color: var(--muted);
 }
 
-/* the name takes all the space left, so the elo stays on the right */
 .rank-list .place {
     flex: 1;
     min-width: 0;
@@ -45,7 +38,6 @@
     flex: none;
 }
 
-/* small screens cant fit 2, so they go on top of each other */
 @media (max-width:1000px) {
     .rankings {
         grid-template-columns: 1fr;
