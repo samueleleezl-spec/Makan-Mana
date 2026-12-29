@@ -243,11 +243,11 @@
     margin-bottom: 10px;
 }
 
-/* long names stop at 2 lines with ... */
+/* long names stop at 4 lines with ... so the branch name still show */
 .spot-card b {
     display: -webkit-box;
     -webkit-box-orient: vertical;
-    -webkit-line-clamp: 2;
+    -webkit-line-clamp: 4;
     overflow: hidden;
 }
 
