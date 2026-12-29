@@ -136,18 +136,26 @@
      number 1 is first here, but the css flip it so number 1 is on the right -->
 <section class="rank-part" id="rankings">
   <div class="wrap">
-    <div class="rank-words">
-      <h2>What MMU likes most</h2>
-      <p>Every vote changes a place's score. These scores are only an example for now.</p>
-    </div>
     <!-- example only, so the names n pics r typed by hand. pics r in static/places -->
-    <ol class="ranks">
-      <li>
-        <span class="rank-no">1</span>
-        <img src="{{ url_for('static', filename='places/starbees.jpg') }}" alt="">
-        <b>Starbees</b>
-        <span>777 points</span>
-      </li>
+
+    <!-- number 1: words on the left, big plate on the right -->
+    <div class="winner">
+      <div>
+        <h2>What MMU likes most</h2>
+        <p>Every vote changes a place's score. These scores are only an example for now.</p>
+        <div class="winner-name">
+          <span class="rank-no">1</span>
+          <div>
+            <b>Starbees</b>
+            <span>777 points</span>
+          </div>
+        </div>
+      </div>
+      <img src="{{ url_for('static', filename='places/starbees.jpg') }}" alt="">
+    </div>
+
+    <!-- number 2 to 5, small plates in 1 row. start=2 bc number 1 is above -->
+    <ol class="ranks" start="2">
       <li>
         <span class="rank-no">2</span>
         <img src="{{ url_for('static', filename='places/haji-tapah.jpg') }}" alt="">

@@ -61,7 +61,7 @@ for p in places:
     pics.add(r.data)
 
 # rankings: 5 different pics n all of them load
-ranks = re.findall(r'<img src="([^"]+)"', c.get("/").data.decode().split('class="ranks"')[1])
+ranks = re.findall(r'<img src="([^"]+)"', c.get("/").data.decode().split('id="rankings"')[1])
 assert len(set(ranks)) == 5
 for src in ranks:
     assert c.get(src).status_code == 200, f"no pic: {src}"

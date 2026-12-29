@@ -47,7 +47,7 @@
 
   <div class="admin-buttons">
     <button class="btn btn-main" type="submit">Save</button>
-    <a class="btn btn-ghost" href="{{ url_for('admin.restaurants') }}">Cancel</a>
+    <a class="btn btn-ghost" href="{{ back or url_for('admin.restaurants') }}">Cancel</a>
   </div>
 </form>
 {% endblock %}

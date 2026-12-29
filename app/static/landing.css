@@ -129,16 +129,6 @@ h4 {
     }
 }
 
-/* some ppl turn off motion on their laptop/phone (it make them dizzy), so nothing move for them */
-@media (prefers-reduced-motion:reduce) {
-    *,
-    *::before {
-        transition: none !important;
-        animation: none !important;
-    }
-}
-
-
 /* ==================================================
    PART 2: LANDING PAGE ONLY (home.html)
    colours: burgundy big areas, peach in the middle, red for buttons
@@ -448,68 +438,92 @@ h4 {
     padding: 80px 0;
 }
 
-.rank-part .wrap {
-    position: relative;
-}
-
-/* the words sit in the empty corner, above the short photos */
-.rank-words {
-    position: absolute;
-    top: 0;
-}
-
-.rank-words p {
-    font-size: 1.1rem;
-    margin-top: 16px;
-    max-width: 21em;
-}
-
-/* the stairs. row-reverse = flip the order, so number 1 is on the right.
-   flex-end = everyone stand on the same floor */
-.ranks {
-    display: flex;
-    flex-direction: row-reverse;
-    align-items: flex-end;
-    gap: 20px;
-}
-
-/* flex 1 = all 5 same width */
-.ranks li {
-    flex: 1;
-}
-
-.ranks span,
-.ranks b {
+.rank-part b,
+.rank-part span {
     display: block;
 }
 
-.ranks b {
-    font-size: 1.2rem;
-    line-height: 1.3;
+.rank-no {
+    font-size: 2rem;
+    font-weight: 700;
+    line-height: 1;
 }
 
-/* short line height so the number really stand on the photo */
-.ranks .rank-no {
-    font-size: 4.5rem;
-    font-weight: 700;
-    line-height: .85;
+/* number 1: words on the left, big plate on the right */
+.winner {
+    display: grid;
+    grid-template-columns: 1fr 400px;
+    align-items: center;
+    gap: 60px;
+    margin-bottom: 44px;
+}
+
+.winner p {
+    font-size: 1.1rem;
+    max-width: 33em;
+    margin: 14px 0 36px;
+}
+
+/* width n height same + 50% corner = circle */
+.winner img {
+    height: 400px;
+    border-radius: 50%;
+}
+
+/* the big 1, then the name beside it. justify-content = put them in the middle */
+.winner-name {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 24px;
+    font-size: 1.4rem;
+}
+
+.winner-name .rank-no {
+    font-size: 10rem;
+    color: var(--cream);
+}
+
+.winner-name b {
+    font-size: 3.5rem;
+    line-height: 1.2;
+}
+
+/* number 2 to 5, all in 1 row */
+.ranks {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 24px;
+}
+
+/* each one: number, small plate, then the name with the score under it */
+.ranks li {
+    display: grid;
+    grid-template-columns: 24px 96px 1fr;
+    align-items: center;
+    column-gap: 14px;
+}
+
+/* span 2 = as tall as the name n score together */
+.ranks .rank-no,
+.ranks img {
+    grid-row: span 2;
 }
 
 .ranks img {
-    border-radius: 12px;
-    margin-bottom: 12px;
+    height: 96px;
+    border-radius: 50%;
 }
 
-/* the higher the rank, the taller the photo */
-.ranks li:nth-child(1) img { height: 420px; }
-.ranks li:nth-child(2) img { height: 330px; }
-.ranks li:nth-child(3) img { height: 250px; }
-.ranks li:nth-child(4) img { height: 180px; }
-.ranks li:nth-child(5) img { height: 120px; }
+/* name sit at the bottom, score at the top, so they stay close */
+.ranks b {
+    align-self: end;
+    font-size: 1.1rem;
+    line-height: 1.3;
+}
 
-.ranks li:first-child .rank-no {
-    font-size: 8rem;
-    color: var(--cream);
+.ranks b + span {
+    align-self: start;
 }
 
 .footer {
@@ -541,6 +555,20 @@ h4 {
 
     .spot {
         grid-template-columns: 130px 1fr;
+    }
+
+    /* less space here, so the 1 n the name go smaller */
+    .winner-name .rank-no {
+        font-size: 6rem;
+    }
+
+    .winner-name b {
+        font-size: 2rem;
+    }
+
+    /* 4 in a row is too tight here, so 2 n 2 */
+    .ranks {
+        grid-template-columns: 1fr 1fr;
     }
 }
 
@@ -617,53 +645,23 @@ h4 {
         height: 220px;
     }
 
-    /* no space for stairs on phone, so 1 2 3 4 5 going down.
-       number, photo, then the name with the score under it */
-    .rank-words {
-        position: static;
-        margin-bottom: 28px;
-    }
-
+    /* rankings: plate go under the words, then 2 3 4 5 going down */
+    .winner,
     .ranks {
-        display: block;
+        grid-template-columns: 1fr;
     }
 
-    .ranks li {
-        display: grid;
-        grid-template-columns: 56px 110px 1fr;
-        column-gap: 14px;
-        margin-bottom: 14px;
+    .winner {
+        gap: 28px;
     }
 
-    .ranks li .rank-no,
-    .ranks li img {
-        grid-row: span 2;
-        align-self: center;
-        margin: 0;
-    }
-
-    .ranks li:nth-child(n) img {
-        height: 84px;
-    }
-
-    .ranks b {
-        align-self: end;
-    }
-
-    /* number 1 still the biggest, photo take the whole row */
-    .ranks li:first-child img {
-        grid-column: 1 / -1;
-        grid-row: 1;
-        height: 230px;
-        margin-bottom: 14px;
-    }
-
-    .ranks li:first-child {
-        grid-template-columns: 56px 1fr;
+    .winner p {
         margin-bottom: 24px;
     }
 
-    .ranks li:first-child .rank-no {
-        font-size: 5rem;
+    .winner img {
+        width: 280px;
+        height: 280px;
+        margin: 0 auto;
     }
 }

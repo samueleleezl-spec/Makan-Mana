@@ -1,0 +1,39 @@
+{% extends "admin/layout.html" %}
+{% block main_class %}add-page{% endblock %}
+{% block content %}
+<h1>Add Restaurant</h1>
+<p class="add-text">Wou Wou hold up for a sec. Lets check if the restaurant you wanna add is in our database</p>
+
+<!-- method get = the word go into the url (?search=zus), so no javascript needed -->
+<form class="admin-search" method="get" role="search">
+  <input type="search" name="search" value="{{ search }}" placeholder="Restaurant name" aria-label="Restaurant name" required>
+  <button class="btn btn-main" type="submit">Check</button>
+</form>
+
+<!-- only show after they search something -->
+{% if search %}
+  {% if found %}
+    <!-- already here = no add button, just show which one -->
+    <p class="add-text"><b>We already have it!</b> {{ found|length }} found for "{{ search }}".</p>
+    <ul class="admin-list">
+      {% for r in found %}
+        <li>
+          <div>
+            <b>{{ r['name'] }}</b>
+            <span class="spot-info">{{ r['cuisine'] }}, {{ r['halal_status'] }}</span>
+          </div>
+          <a class="btn btn-ghost" href="{{ r['map_link'] }}" target="_blank" rel="noopener" aria-label="Map of {{ r['name'] }}">Map</a>
+        </li>
+      {% endfor %}
+    </ul>
+    <p class="admin-tip add-tip">Not the one you want? Type the full name, like "Subway Tamarind Square".</p>
+  {% else %}
+    <!-- not here = can add. decide-card = the burgundy box from the dashboard -->
+    <div class="decide-card add-ready">
+      <h2>Alright! You are set to go!</h2>
+      <p>Start adding new restaurant!</p>
+      <a class="btn btn-peach" href="{{ url_for('add.form', name=search) }}">Add restaurant</a>
+    </div>
+  {% endif %}
+{% endif %}
+{% endblock %}
