@@ -52,6 +52,13 @@ for word in ("ZUS Coffee", "zuscoffee", "mcdonalds", " 10GRAM "):
     page = c.get("/add/", query_string={"search": word}).data
     assert b"We already have it!" in page and READY not in page, word
 
+# only symbols = ask for a real name, dont show every restaurant
+page = c.get("/add/?search=!!!").data
+assert b"Please type a real name." in page
+assert b"We already have it!" not in page and READY not in page
+assert b"Please type a real name." in c.post("/add/form", data={**good, "name": "!!!"}).data
+assert count("!!!") == 0
+
 # not here = the button, n the form already got the name
 assert READY in c.get("/add/?search=Test Mamak").data
 assert b'value="Test Mamak"' in c.get("/add/form?name=Test Mamak").data

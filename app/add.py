@@ -33,6 +33,10 @@ def find_places(typed):
 @login_required
 def check():
     search = request.args.get("search", "").strip()
+    # only symbols like !!! = nothing left to search, so dont search
+    if search and simple(search) == "":
+        flash("Please type a real name.")
+        search = ""
     found = []
     if search:
         found = find_places(search)
@@ -49,6 +53,8 @@ def form():
     if request.method == "POST":
         place = read_form()
         error = find_error(place)
+        if error is None and simple(place["name"]) == "":
+            error = "Please type a real name."
         # check again, bc they can change the name inside the form
         if error is None and find_places(place["name"]):
             error = f"{place['name']} is already in our database."
