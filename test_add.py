@@ -46,6 +46,7 @@ assert c.get("/admin/").status_code == 403
 
 # nothing typed yet = no button
 assert READY not in c.get("/add/").data
+assert b"Wou Wou" in c.get("/add/").data
 
 # already here = no button. small letters, no ' n extra space also can find
 for word in ("ZUS Coffee", "zuscoffee", "mcdonalds", " 10GRAM "):
@@ -79,6 +80,8 @@ assert READY not in c.get("/add/?search=Test Mamak").data
 with app.app_context():
     app.test_cli_runner().invoke(args=["make-admin", "a@test.com"])
 assert b'href="/add/"' in c.get("/dashboard").data
+page = c.get("/add/").data  # but the text is different
+assert b"I know ur an admin" in page and b"Wou Wou" not in page
 
 os.remove(db_path)
 print("add restaurant works: search first, form, no doubles")

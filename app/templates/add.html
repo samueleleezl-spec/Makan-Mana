@@ -2,7 +2,12 @@
 {% block main_class %}add-page{% endblock %}
 {% block content %}
 <h1>Add Restaurant</h1>
-<p class="add-text">Wou Wou hold up for a sec. Lets check if the restaurant you wanna add is in our database</p>
+<!-- admin n normal user see different text -->
+{% if g.user['is_admin'] %}
+  <p class="add-text">I know ur an admin, but just wanna make sure you know</p>
+{% else %}
+  <p class="add-text">Wou Wou hold up for a sec. Lets check if the restaurant you wanna add is in our database</p>
+{% endif %}
 
 <!-- method get = the word go into the url (?search=zus), so no javascript needed -->
 <form class="admin-search" method="get" role="search">
