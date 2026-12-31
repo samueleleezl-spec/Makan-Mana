@@ -81,6 +81,15 @@ def create_app():
             return url_for("static", filename=filename)
         return None
 
+    @app.after_request
+    def dont_keep_copy(response):
+        """logged in pages: tell the browser dont keep a copy (no-store).
+        if not, after log out ppl can press the back button n see ur profile.
+        static = pics n css, nothing secret so the browser can keep those"""
+        if g.get("user") and request.endpoint != "static":
+            response.headers["Cache-Control"] = "no-store"
+        return response
+
     @app.cli.command("init-rooms")
     def init_rooms():
         """makes my tables (ratings + rooms). doesnt touch users or
