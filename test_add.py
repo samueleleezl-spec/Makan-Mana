@@ -35,6 +35,7 @@ READY = b"You are set to go!"
 
 # not logged in = go to the login page, n cannot save
 assert "/auth/login" in c.get("/add/").headers["Location"]
+assert "/auth/login" in c.get("/restaurant/1").headers["Location"]
 assert "/auth/login" in c.post("/add/form", data=good).headers["Location"]
 assert count("Test Mamak") == 0
 
@@ -43,6 +44,19 @@ c.post("/auth/register", data={"email": "a@test.com", "display_name": "a", "pass
 c.post("/auth/login", data={"email": "a@test.com", "password": "abc123"})
 assert b'href="/add/"' in c.get("/dashboard").data
 assert c.get("/admin/").status_code == 403
+
+# dashboard box show every restaurant, not only the open ones
+with app.app_context():
+    total = get_db().execute("SELECT COUNT(*) FROM restaurant").fetchone()[0]
+assert c.get("/dashboard").data.count(b'class="spot-card"') == total
+
+# every restaurant got its own page, n a fake id dont crash
+with app.app_context():
+    places = get_db().execute("SELECT id FROM restaurant").fetchall()
+for place in places:
+    page = c.get(f"/restaurant/{place['id']}")
+    assert page.status_code == 200 and b"Open in Google Maps" in page.data, place["id"]
+assert c.get("/restaurant/99999").status_code == 404
 
 # nothing typed yet = no button
 assert READY not in c.get("/add/").data
