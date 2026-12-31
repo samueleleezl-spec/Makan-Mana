@@ -38,9 +38,8 @@ assert "/auth/login" in c.get("/admin/").headers["Location"]
 # logged in but not admin = not allowed, for looking AND for saving
 c.post("/auth/register", data={"email": "a@test.com", "display_name": "a", "password": "abc123"})
 c.post("/auth/login", data={"email": "a@test.com", "password": "abc123"})
-for url in ("/admin/", "/admin/add", "/admin/edit/1"):
+for url in ("/admin/", "/admin/edit/1"):
     assert c.get(url).status_code == 403, url
-assert c.post("/admin/add", data=good).status_code == 403
 assert c.post("/admin/edit/1", data=good).status_code == 403
 assert get_place("Test Mamak") is None
 assert b"/admin/" not in c.get("/dashboard").data, "normal ppl should not see the link"
@@ -57,8 +56,10 @@ assert b"ZUS Coffee" in page and b"10gram" not in page
 assert c.get("/admin/?search=zus").data.count(b"Edit</a>") == page.count(b"Edit</a>")
 assert b"0 places" in c.get("/admin/?search=' OR 1=1 --").data
 
-# add
-assert c.post("/admin/add", data=good).status_code == 302
+# admin add from the same page as normal ppl
+assert b'href="/add/"' in c.get("/dashboard").data
+assert c.get("/admin/add").status_code == 404, "old add page is gone"
+assert c.post("/add/form", data=good).status_code == 302
 place = get_place("Test Mamak")
 assert place["price"] == "RM1–20" and place["close_time"] == "24:00"
 

@@ -81,6 +81,15 @@ def create_app():
             return url_for("static", filename=filename)
         return None
 
+    @app.after_request
+    def dont_keep_copy(response):
+        """logged in pages: tell the browser dont keep a copy (no-store).
+        if not, after log out ppl can press the back button n see ur profile.
+        static = pics n css, nothing secret so the browser can keep those"""
+        if g.get("user") and request.endpoint != "static":
+            response.headers["Cache-Control"] = "no-store"
+        return response
+
     @app.cli.command("init-rooms")
     def init_rooms():
         """makes my tables (ratings + rooms). doesnt touch users or
@@ -126,22 +135,26 @@ def create_app():
 
     from .auth import login_required
     from .rankings import get_global_rankings, get_personal_rankings
+    from .ratings import get_ratings
 
     @app.route("/dashboard")
     @login_required
     def dashboard():
         # ok so this is the page u land on after login
         restaurants = db.get_db().execute(
-            "SELECT * FROM restaurant"
+            "SELECT * FROM restaurant ORDER BY name COLLATE NOCASE"
         ).fetchall()
 
-        # go thru every place n keep the ones that r open right now
+        # split into 2 lists: open right now, n the rest (closed or dont know the time)
         open_now = []
+        others = []
         for r in restaurants:
             if is_open(r["open_time"], r["close_time"]) == True:
                 open_now.append(r)
+            else:
+                others.append(r)
 
-        # mix the order, so every refresh show 9 different places
+        # mix the order, so every refresh show different open places first
         random.shuffle(open_now)
 
         # top 5 highest elo, the places nobody vote yet wont show up here
@@ -159,9 +172,24 @@ def create_app():
                 halal_count += 1
         today = datetime.now(MALAYSIA_TIME).strftime("%A, %d %B")
 
-        return render_template("dashboard.html", open_now=open_now, top_rated=top_rated,
+        return render_template("dashboard.html", places=open_now + others, is_open=is_open,
+                               open_count=len(open_now), top_rated=top_rated,
                                food_photo=food_photo,
                                total=len(restaurants), halal_count=halal_count, today=today)
+
+    # 1 page for 1 restaurant. /restaurant/5 = the one with id 5
+    @app.route("/restaurant/<int:place_id>")
+    @login_required
+    def restaurant(place_id):
+        r = db.get_db().execute(
+            "SELECT * FROM restaurant WHERE id = ?", (place_id,)
+        ).fetchone()
+        if r is None:
+            return "No restaurant with that id", 404
+
+        return render_template("restaurant.html", r=r, food_photo=food_photo,
+                               open=is_open(r["open_time"], r["close_time"]),
+                               score=get_ratings().get(place_id), page="dashboard")
 
     @app.route("/rankings")
     @login_required

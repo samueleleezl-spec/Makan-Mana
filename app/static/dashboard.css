@@ -3,7 +3,7 @@
 /* sidebar on the left, main stuff on the right */
 .dash {
     display: grid;
-    grid-template-columns: 240px 1fr;
+    grid-template-columns: 285px 1fr;   /* 285 so "Manage Restaurant" fit in 1 line */
     min-height: 100vh;
 
     /* dyslexia friendly text for whole dashboard:
@@ -182,7 +182,7 @@
     color: var(--ink);
 }
 
-/* ---------- Open right now (the big left part) ---------- */
+/* ---------- All restaurants (the big left part) ---------- */
 .dash-open {
     background: var(--card);
     border: 1px solid var(--line);
@@ -219,8 +219,12 @@
     white-space: nowrap;
 }
 
-/* photo cards, 3 per row */
+/* photo cards, 3 per row. all the restaurants r inside, so this box scroll by itself */
 .spot-grid {
+    max-height: 80vh;   /* 80% of the screen */
+    overflow-y: auto;
+    padding: 4px 12px 4px 4px;   /* space for the scroll bar */
+    scrollbar-color: var(--burgundy) var(--peach);
     display: grid;
     grid-template-columns: 1fr 1fr 1fr;
     gap: 20px 16px;
@@ -243,11 +247,11 @@
     margin-bottom: 10px;
 }
 
-/* long names stop at 2 lines with ... */
+/* long names stop at 4 lines with ... so the branch name still show */
 .spot-card b {
     display: -webkit-box;
     -webkit-box-orient: vertical;
-    -webkit-line-clamp: 2;
+    -webkit-line-clamp: 4;
     overflow: hidden;
 }
 
@@ -275,8 +279,72 @@
     border-radius: 999px;
 }
 
-.more-open {
+/* closed, or we dont know the time = grey not green */
+.not-open {
     color: var(--muted);
+}
+
+/* ---------- 1 restaurant page (restaurant.html) ---------- */
+.place-back {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 700;
+    margin-bottom: 16px;
+}
+
+.place-back:hover {
+    text-decoration: underline;
+}
+
+.place {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 20px;
+    overflow: hidden;   /* so the photo corners r round also */
+}
+
+.place img {
+    display: block;
+    width: 100%;
+    aspect-ratio: 9 / 4;   /* wide n short, so the map button fit on a laptop screen */
+    object-fit: cover;
+    border-bottom: 1px solid var(--line);   /* or the white logos disappear */
+}
+
+.place-words {
+    padding: 24px;
+}
+
+/* 2 per row, icon on the left */
+.place-info {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin: 20px 0 24px;
+}
+
+.place-info li {
+    display: flex;
+    gap: 12px;
+    color: var(--muted);
+}
+
+.place-info b {
+    display: block;
+    color: var(--ink);
+}
+
+.place-info .open-now {
+    color: var(--green);
+}
+
+/* hours can be long, so it take the whole row */
+.place-hours {
+    grid-column: 1 / -1;
+}
+
+.place .admin-tip {
     margin-top: 16px;
 }
 
@@ -338,6 +406,19 @@
 @media (max-width:1200px) {
     .spot-grid {
         grid-template-columns: 1fr 1fr;
+    }
+}
+
+/* small window: 2 columns dont fit beside the sidebar */
+@media (max-width:1000px) {
+    /* 1 column: decide first (most useful), then places, then the rest */
+    .dash-body {
+        grid-template-columns: 1fr;
+        grid-template-areas:
+            "side"
+            "open"
+            "extras";
+        grid-template-rows: auto;
     }
 }
 
@@ -406,15 +487,5 @@
         left: 6px;
         font-size: .8rem;
         padding: 1px 8px;
-    }
-
-    /* 1 column: decide first (most useful), then places, then the rest */
-    .dash-body {
-        grid-template-columns: 1fr;
-        grid-template-areas:
-            "side"
-            "open"
-            "extras";
-        grid-template-rows: auto;
     }
 }

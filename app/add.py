@@ -1,8 +1,8 @@
-"""Add Restaurant page, for normal users (admin add from their own page, see admin.py).
+"""Add Restaurant page, for everybody (normal users n admin).
 step 1: check if the place is already here. step 2: not here = can open the form"""
 from flask import Blueprint, flash, redirect, render_template, request, url_for
 
-from .admin import HALAL, PRICES, find_error, read_form, save_new
+from .admin import HALAL, PRICES, find_error, read_form
 from .auth import login_required
 from .db import get_db
 
@@ -43,7 +43,7 @@ def check():
     return render_template("add.html", search=search, found=found, page="add")
 
 
-# step 2: same form n same rules as the admin one
+# step 2: same form n same rules as the edit one in admin.py
 @bp.route("/form", methods=("GET", "POST"))
 @login_required
 def form():
@@ -59,7 +59,16 @@ def form():
         if error is None and find_places(place["name"]):
             error = f"{place['name']} is already in our database."
         if error is None:
-            save_new(place)
+            db = get_db()
+            # :name = take "name" from the place dictionary
+            db.execute(
+                "INSERT INTO restaurant (name, cuisine, price, halal_status, opening_hours,"
+                " open_time, close_time, map_link)"
+                " VALUES (:name, :cuisine, :price, :halal_status, :opening_hours,"
+                " :open_time, :close_time, :map_link)",
+                place,
+            )
+            db.commit()
             flash(f"{place['name']} added. Thank you!")
             return redirect(url_for("add.check"))
         flash(error)

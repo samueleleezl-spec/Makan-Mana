@@ -72,6 +72,12 @@ assert b"Log out" in r.data, "should be logged in now (nav shows Log out)"
 # and /me loads
 assert b"Logged in" in c.get("/auth/me").data
 
+# browser must not keep a copy of logged in pages, or the back button shows
+# them after log out. pics n css can be kept
+for page in ("/auth/me", "/dashboard", "/add/"):
+    assert c.get(page).headers["Cache-Control"] == "no-store", page
+assert c.get("/static/style.css").headers["Cache-Control"] != "no-store"
+
 # logged out ppl get bounced off /me
 c2 = app.test_client()
 assert c2.get("/auth/me").status_code == 302

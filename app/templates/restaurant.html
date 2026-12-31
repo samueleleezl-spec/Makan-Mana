@@ -1,0 +1,31 @@
+{% extends "admin/layout.html" %}
+{% block content %}
+<!-- #place-5 = go back to the same restaurant in the dashboard box, not the top -->
+<a class="place-back" href="{{ url_for('dashboard', _anchor='place-' ~ r['id']) }}"><i class="ph ph-arrow-left" aria-hidden="true"></i>All restaurants</a>
+
+<article class="place">
+  <img src="{{ photo(r) or url_for('static', filename='food/' + food_photo(r)) }}" alt="">
+
+  <div class="place-words">
+    <h1>{{ r['name'] }}</h1>
+
+    <!-- icon beside every line, easier to read (dyslexia) -->
+    <ul class="place-info">
+      <li><i class="ph ph-bowl-food" aria-hidden="true"></i><span>Food<b>{{ r['cuisine'] }}</b></span></li>
+      <li><i class="ph ph-money" aria-hidden="true"></i><span>Price<b>{{ r['price'] or 'Not listed' }}</b></span></li>
+      <li><i class="ph ph-check-circle" aria-hidden="true"></i><span>Halal status<b>{{ r['halal_status'] }}</b></span></li>
+      <li><i class="ph ph-trophy" aria-hidden="true"></i><span>Vote score<b>{{ score or 'No votes yet' }}</b></span></li>
+      <li class="place-hours">
+        <i class="ph ph-clock" aria-hidden="true"></i>
+        <span>Hours
+          {% if open == True %}<b class="open-now">Open now</b>{% elif open == False %}<b class="not-open">Closed now</b>{% endif %}
+          <b>{{ r['opening_hours'] or 'Not listed' }}</b>
+        </span>
+      </li>
+    </ul>
+
+    <a class="btn btn-main" href="{{ r['map_link'] }}" target="_blank" rel="noopener">Open in Google Maps</a>
+    <p class="admin-tip">The photo is the logo or the type of food, not the actual shop.</p>
+  </div>
+</article>
+{% endblock %}

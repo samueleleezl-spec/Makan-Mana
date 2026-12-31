@@ -1,4 +1,5 @@
-"""admin pages: see all the restaurants, edit one, add a new one.
+"""Manage Restaurant page (admin only): see all the restaurants n edit them.
+adding a new one is in add.py, bc everybody can do that.
 admin = the email that got make-admin (see db.py), same as the sync page"""
 from flask import Blueprint, flash, g, redirect, render_template, request, url_for
 
@@ -66,20 +67,6 @@ def find_error(place):
     return None
 
 
-def save_new(place):
-    """put a new restaurant in the database. add.py use this one too"""
-    db = get_db()
-    # :name = take "name" from the place dictionary
-    db.execute(
-        "INSERT INTO restaurant (name, cuisine, price, halal_status, opening_hours,"
-        " open_time, close_time, map_link)"
-        " VALUES (:name, :cuisine, :price, :halal_status, :opening_hours,"
-        " :open_time, :close_time, :map_link)",
-        place,
-    )
-    db.commit()
-
-
 @bp.route("/")
 def restaurants():
     # what u type in the search bar. it come from the url, like /admin/?search=zus
@@ -94,22 +81,6 @@ def restaurants():
         (f"%{search}%",),
     ).fetchall()
     return render_template("admin/list.html", places=places, search=search)
-
-
-@bp.route("/add", methods=("GET", "POST"))
-def add():
-    place = {}
-    if request.method == "POST":
-        place = read_form()
-        error = find_error(place)
-        if error is None:
-            save_new(place)
-            flash(f"{place['name']} added")
-            return redirect(url_for("admin.restaurants"))
-        flash(error)
-
-    return render_template("admin/form.html", title="Add a restaurant", place=place,
-                           prices=PRICES, halal=HALAL)
 
 
 @bp.route("/edit/<int:place_id>", methods=("GET", "POST"))

@@ -35,17 +35,32 @@ READY = b"You are set to go!"
 
 # not logged in = go to the login page, n cannot save
 assert "/auth/login" in c.get("/add/").headers["Location"]
+assert "/auth/login" in c.get("/restaurant/1").headers["Location"]
 assert "/auth/login" in c.post("/add/form", data=good).headers["Location"]
 assert count("Test Mamak") == 0
 
-# normal user can see it in the sidebar, but still cannot open the admin one
+# normal user can see it in the sidebar, but still cannot open the manage one
 c.post("/auth/register", data={"email": "a@test.com", "display_name": "a", "password": "abc123"})
 c.post("/auth/login", data={"email": "a@test.com", "password": "abc123"})
 assert b'href="/add/"' in c.get("/dashboard").data
-assert c.get("/admin/add").status_code == 403
+assert c.get("/admin/").status_code == 403
+
+# dashboard box show every restaurant, not only the open ones
+with app.app_context():
+    total = get_db().execute("SELECT COUNT(*) FROM restaurant").fetchone()[0]
+assert c.get("/dashboard").data.count(b'class="spot-card"') == total
+
+# every restaurant got its own page, n a fake id dont crash
+with app.app_context():
+    places = get_db().execute("SELECT id FROM restaurant").fetchall()
+for place in places:
+    page = c.get(f"/restaurant/{place['id']}")
+    assert page.status_code == 200 and b"Open in Google Maps" in page.data, place["id"]
+assert c.get("/restaurant/99999").status_code == 404
 
 # nothing typed yet = no button
 assert READY not in c.get("/add/").data
+assert b"Wou Wou" in c.get("/add/").data
 
 # already here = no button. small letters, no ' n extra space also can find
 for word in ("ZUS Coffee", "zuscoffee", "mcdonalds", " 10GRAM "):
@@ -75,10 +90,12 @@ assert b"already in our database" in c.post("/add/form", data={**good, "name": "
 assert count("Test Mamak") == 1 and count("test mamak") == 0
 assert READY not in c.get("/add/?search=Test Mamak").data
 
-# admin use the Restaurants page, so they dont see this link
+# admin can see it too
 with app.app_context():
     app.test_cli_runner().invoke(args=["make-admin", "a@test.com"])
-assert b'href="/add/"' not in c.get("/dashboard").data
+assert b'href="/add/"' in c.get("/dashboard").data
+page = c.get("/add/").data  # but the text is different
+assert b"I know ur an admin" in page and b"Wou Wou" not in page
 
 os.remove(db_path)
 print("add restaurant works: search first, form, no doubles")

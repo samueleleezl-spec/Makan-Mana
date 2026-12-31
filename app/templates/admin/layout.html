@@ -1,5 +1,5 @@
-<!-- the outside part of every admin page n the Add Restaurant page (fonts, css, sidebar).
-     list.html, form.html n add.html only fill in the middle -->
+<!-- the outside part of every admin page, Add Restaurant page n the 1 restaurant page (fonts, css, sidebar).
+     list.html, form.html, add.html n restaurant.html only fill in the middle -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -15,7 +15,7 @@
 <body>
 
 <div class="dash">
-  <!-- which sidebar link light up. add.py send page = 'add', the rest is admin -->
+  <!-- which sidebar link light up. add = 'add', 1 restaurant = 'dashboard', the rest is admin -->
   {% set page = page or 'admin' %}
   {% include "_sidebar.html" %}
 
